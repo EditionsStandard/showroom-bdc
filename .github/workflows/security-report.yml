@@ -7,6 +7,8 @@ on:
     branches:
       - main
   workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
 jobs:
   advisory-inventory:
     runs-on: ubuntu-latest
@@ -20,13 +22,25 @@ jobs:
           cache: 'npm'
       - name: Install exact locked production dependencies
         run: npm ci --ignore-scripts --audit=false
-      - name: Collect production advisory details (informational)
+      - name: Collect and validate production advisory details
         run: |
-          npm audit --omit=dev --json > audit.json || true
+          audit_status=0
+          npm audit --omit=dev --json > audit.json || audit_status=$?
+          export AUDIT_STATUS="$audit_status"
           node <<'NODE'
           const fs = require('node:fs');
           const result = JSON.parse(fs.readFileSync('audit.json', 'utf8'));
-          const entries = Object.entries(result.vulnerabilities || {})
+          const totals = result.metadata?.vulnerabilities;
+          const severityKeys = ['info', 'low', 'moderate', 'high', 'critical', 'total'];
+          if (result.error || !totals || typeof result.vulnerabilities !== 'object' || result.vulnerabilities === null || !severityKeys.every(k => Number.isSafeInteger(totals[k]) && totals[k] >= 0)) {
+            console.error('SECURITY AUDIT FAILED: invalid or incomplete npm audit response');
+            process.exit(1);
+          }
+          if (!['0', '1'].includes(process.env.AUDIT_STATUS) || (process.env.AUDIT_STATUS === '1' && totals.total === 0)) {
+            console.error('SECURITY AUDIT FAILED: npm audit execution error');
+            process.exit(1);
+          }
+          const entries = Object.entries(result.vulnerabilities)
             .map(([name, vuln]) => ({
               package: name,
               severity: vuln.severity,
@@ -39,7 +53,6 @@ jobs:
             })).sort((a,b) => ({critical:0,high:1,moderate:2,low:3,info:4}[a.severity] ?? 5) - ({critical:0,high:1,moderate:2,low:3,info:4}[b.severity] ?? 5));
           console.log('PRODUCTION VULNERABILITY COUNTS', JSON.stringify(result.metadata?.vulnerabilities || {}));
           console.log('PRODUCTION PACKAGE ADVISORY DETAILS', JSON.stringify(entries, null, 2));
-          const totals = result.metadata?.vulnerabilities || {};
           if ((totals.high || 0) + (totals.critical || 0) > 0) {
             console.error('SECURITY GATE FAILED: unresolved high/critical production advisories');
             process.exitCode = 1;
