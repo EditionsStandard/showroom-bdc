@@ -3,3 +3,29 @@ node_modules/
 *.db-shm
 *.db-wal
 .env
+
+# Local configuration and credentials
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local database and backup artifacts
+*.sqlite
+*.sqlite3
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3-shm
+*.sqlite3-wal
+*.dump
+*.backup
+*.sql.gz
+*.dump.gz
+*.dump.age
+*.backup.age
+*.pgpass
+backups/
