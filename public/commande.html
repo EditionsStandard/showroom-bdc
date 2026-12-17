@@ -579,9 +579,10 @@
 
 <!-- Bandeau MODE AGENT (visible seulement si agent/owner connecté) -->
 <div id="agent-bar" style="display:none;background:#10243a;color:#cfe3ff;padding:10px 16px;font-size:13px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #1d3a5c">
-  <div class="sales-session-title"><span class="sales-wordmark" role="img" aria-label="Éditions Standard"></span><div><strong>Sales Session<span id="agent-bar-name"></span></strong><div id="agent-ref-count" aria-live="polite">0 référence</div></div></div>
+  <div class="sales-session-title"><span class="sales-wordmark" role="img" aria-label="Éditions Standard"></span><div><strong>Sales Session<span id="agent-bar-name"></span></strong><div id="agent-ref-count" aria-live="polite">0 référence</div><div id="sales-buyer-current" aria-live="polite"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button onclick="togglePresentationMode()" style="background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:0;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">👁 Présenter</button>
+    <button type="button" class="sales-switch-buyer" onclick="openSalesBuyer()" data-i18n="sales_choose_buyer">Choisir un acheteur</button>
     <button onclick="openAgentSend()" class="sales-send-action" data-i18n="sales_send_selection">Transmettre une sélection</button>
   </div>
 </div>
@@ -594,6 +595,24 @@
 <!-- Toast confirmation d'ajout par QR -->
 <div id="qr-toast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--dark);padding:12px 20px;border-radius:0;font-weight:700;font-family:'Plex Mono','Space Mono',monospace;font-size:14px;z-index:300;box-shadow:0 4px 20px rgba(0,0,0,.4)"></div>
 
+<!-- Sales Session buyer identity — memory only, independent drafts per tab -->
+<div id="sales-buyer-modal" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="sales-buyer-title">
+    <h3 id="sales-buyer-title" data-i18n="sales_choose_buyer">Choisir un acheteur</h3>
+    <p data-i18n="sales_draft_note">Brouillons temporaires dans cet onglet. Ils disparaissent en fermant ou rechargeant la page.</p>
+    <div class="sales-send-field"><label for="sales-buyer-lookup" data-i18n="sales_existing_buyer">Acheteur existant</label><select id="sales-buyer-lookup"></select></div>
+    <p id="sales-lookup-status" role="status"></p>
+    <div class="sales-send-field"><label for="sales-draft-lookup" data-i18n="sales_resume">Reprendre un brouillon</label><select id="sales-draft-lookup"></select></div>
+    <form id="sales-buyer-form">
+      <div class="sales-send-field"><label for="sales-buyer-email">Email *</label><input id="sales-buyer-email" type="email" required autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-company" data-i18n="lbl_company">Boutique</label><input id="sales-buyer-company" autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-name" data-i18n="lbl_name">Nom</label><input id="sales-buyer-name" autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-country" data-i18n="lbl_country">Pays *</label><select id="sales-buyer-country" required></select></div>
+      <p id="sales-buyer-error" role="status"></p>
+      <div class="sales-buyer-actions"><button type="button" onclick="closeSalesBuyer()" data-i18n="sales_cancel">Annuler</button><button type="submit" data-i18n="sales_start">Ouvrir la session</button></div>
+    </form>
+  </div>
+</div>
 <!-- Modal envoi sélection agent -->
 <div id="agent-send-modal" role="dialog" aria-modal="true" aria-label="Sales selection" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:16px">
   <div style="background:#141414;border:1px solid #262626;border-radius:0;padding:22px;max-width:420px;width:100%;color:#f5f5f5;font-family:'Plex Mono','Space Mono',monospace">
@@ -871,7 +890,7 @@ const TRANSLATIONS = {
     agent_err_sel_empty: 'Sélection vide.',
     err_generic: 'Erreur',
     agent_send_btn: 'Envoyer',
-    sales_send_selection:'Transmettre une sélection', sales_country_note:'Le pays doit correspondre au compte acheteur qualifié dans le B2B.',sales_unknown:'Résultat incertain : vérifiez la sélection dans la gestion commerciale avant de réessayer.',sales_saved:'Sélection enregistrée. Envoi du mail demandé, livraison non vérifiée.',sales_reset:'Réinitialiser',sales_ref_count:n=>n+' référence'+(n===1?'':'s'),sales_known:'Sous-total connu HT — prix sur demande exclus',sales_ht:'Wholesale HT',sales_por:'Prix sur demande',sales_ratio:'Coefficient PVC / WSP',sales_review:'Vérifier la sélection',sales_placeholder:'Une référence sans taille reste indicative.',
+    sales_choose_buyer:'Choisir un acheteur',sales_existing_buyer:'Acheteur existant',sales_resume:'Reprendre un brouillon',sales_start:'Ouvrir la session',sales_cancel:'Annuler',sales_draft_note:'Brouillons temporaires dans cet onglet. Ils disparaissent en fermant ou rechargeant la page.',sales_lookup_error:'Liste indisponible. Saisissez les coordonnées manuellement.',sales_lookup_manual:'Saisie manuelle',sales_draft_none:'Choisir un brouillon',sales_no_buyer:'Aucun acheteur sélectionné',sales_buyer_mismatch:'Les coordonnées ne correspondent pas à la session active. Changez de session avant de transmettre.',sales_send_selection:'Transmettre une sélection', sales_country_note:'Le pays doit correspondre au compte acheteur qualifié dans le B2B.',sales_unknown:'Résultat incertain : vérifiez la sélection dans la gestion commerciale avant de réessayer.',sales_saved:'Sélection enregistrée. Envoi du mail demandé, livraison non vérifiée.',sales_reset:'Réinitialiser',sales_ref_count:n=>n+' référence'+(n===1?'':'s'),sales_known:'Sous-total connu HT — prix sur demande exclus',sales_ht:'Wholesale HT',sales_por:'Prix sur demande',sales_ratio:'Coefficient PVC / WSP',sales_review:'Vérifier la sélection',sales_placeholder:'Une référence sans taille reste indicative.',
     agent_sent: (email) => `✓ Sélection envoyée à ${email}.`,
     agent_sent_btn: 'Envoyé ✓',
     agent_err_network: 'Erreur réseau.',
@@ -957,7 +976,7 @@ const TRANSLATIONS = {
     agent_err_sel_empty: 'Selection is empty.',
     err_generic: 'Error',
     agent_send_btn: 'Send',
-    sales_send_selection:'Share a selection',sales_country_note:'The country must match the qualified buyer account in the B2B.',sales_unknown:'Outcome uncertain: review the selection in sales management before retrying.',sales_saved:'Selection saved. Email requested, delivery not verified.',sales_reset:'Reset',sales_ref_count:n=>n+' reference'+(n===1?'':'s'),sales_known:'Known subtotal excl. VAT — price on request excluded',sales_ht:'Wholesale excl. VAT',sales_por:'Price on request',sales_ratio:'RRP / WSP ratio',sales_review:'Review selection',sales_placeholder:'A reference without size remains indicative.',
+    sales_choose_buyer:'Choose a buyer',sales_existing_buyer:'Existing buyer',sales_resume:'Resume a draft',sales_start:'Open session',sales_cancel:'Cancel',sales_draft_note:'Temporary drafts in this tab only. Closing or reloading the page clears them.',sales_lookup_error:'Buyer list unavailable. Enter details manually.',sales_lookup_manual:'Enter manually',sales_draft_none:'Choose a draft',sales_no_buyer:'No buyer selected',sales_buyer_mismatch:'These details do not match the active session. Switch session before sending.',sales_send_selection:'Share a selection',sales_country_note:'The country must match the qualified buyer account in the B2B.',sales_unknown:'Outcome uncertain: review the selection in sales management before retrying.',sales_saved:'Selection saved. Email requested, delivery not verified.',sales_reset:'Reset',sales_ref_count:n=>n+' reference'+(n===1?'':'s'),sales_known:'Known subtotal excl. VAT — price on request excluded',sales_ht:'Wholesale excl. VAT',sales_por:'Price on request',sales_ratio:'RRP / WSP ratio',sales_review:'Review selection',sales_placeholder:'A reference without size remains indicative.',
     agent_sent: (email) => `✓ Selection sent to ${email}.`,
     agent_sent_btn: 'Sent ✓',
     agent_err_network: 'Network error.',
@@ -1270,6 +1289,7 @@ let sigMode = 'draw'; // 'draw' or 'type'
 
 // ── Cart persistence ──────────────────────────────────
 function saveCart() {
+  if(isAgentMode)return; // Staff drafts are tab-memory only, never shared by brand in localStorage.
   const serializable = {};
   Object.entries(cart).forEach(([k, v]) => {
     serializable[k] = { productId: v.product.id, size: v.size, color: v.color, qty: v.qty };
@@ -1382,12 +1402,12 @@ async function init() {
     // Header (for pages 1-4)
     document.getElementById('brand-name').textContent = brandName;
 
-    restoreCart();
+    await detectAgentMode();
+    if(!isAgentMode && !salesAuthUnknown)restoreCart();
     applyFilters();
     buildCollectionFilters(productsData);
     buildCategoryFilters(productsData);
     updateCartBar();
-    detectAgentMode();
     loadFavorites();
 
     // QR deep-link: ?product=ID → auto-start and scroll to product.
@@ -1412,17 +1432,91 @@ function startSession() {
   document.getElementById('steps-bar').style.display = '';
   document.getElementById('cart-bar').style.display = 'flex';
   goToPage(1);
+  if(isAgentMode&&!salesBuyer)openSalesBuyer();
 }
 
 // ── Mode agent : si un owner/agent/designer est connecté à l'admin ──
-let isAgentMode = false;
+let isAgentMode = false, salesAuthUnknown=false, salesBuyer=null, salesLookupVersion=0, salesBuyerRecords=[], salesSubmitting=false;
+const salesDrafts=new Map();
+const salesEmail=s=>String(s||'').trim().toLowerCase();
+function salesSnapshot(){return Object.fromEntries(Object.entries(cart).map(([k,v])=>[k,{...v}]));}
+function salesDraftKey(email,country){return salesEmail(email)+'|'+country;}
+function salesPreserve(){
+  if(salesBuyer) salesDrafts.set(salesDraftKey(salesBuyer.email,salesBuyer.country),{buyer:{...salesBuyer},cart:salesSnapshot()});
+}
+function salesClearFields(){
+  for(const id of ['c-name','c-email','c-company','c-phone','c-notes','agent-send-email','agent-send-company','agent-send-name','agent-send-country','sig-typed']){const el=document.getElementById(id);if(el)el.value='';}
+  const cb=document.getElementById('cgv-checkbox');if(cb)cb.checked=false;
+}
+function salesApplyBuyer(b){
+  salesPreserve();
+  const key=salesDraftKey(b.email,b.country),saved=salesDrafts.get(key);
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  if(saved)Object.assign(cart,saved.cart);
+  salesBuyer={...b};
+  salesClearFields();
+  for(const [id,value] of [['c-name',b.name],['c-email',b.email],['c-company',b.company],['c-phone',b.phone],['agent-send-name',b.name],['agent-send-email',b.email],['agent-send-company',b.company]])document.getElementById(id).value=value||'';
+  BuyerCountries.fill(document.getElementById('c-country'),b.country,lang);
+  BuyerCountries.fill(document.getElementById('agent-send-country'),b.country,lang);
+  document.getElementById('sales-buyer-current').textContent=(b.company||b.email)+' · '+b.country;
+  closeSalesBuyer();goToPage(1);applyFilters();updateCartBar();maybeAutoAddQrRef();
+}
+function salesFillBuyer(b){
+  for(const [id,value] of [['sales-buyer-email',b.email],['sales-buyer-company',b.company],['sales-buyer-name',b.name]])document.getElementById(id).value=value||'';
+  BuyerCountries.fill(document.getElementById('sales-buyer-country'),BuyerCountries.getCountryCode(b.country)||'',lang);
+}
+async function openSalesBuyer(){
+  if(!isAgentMode||salesSubmitting)return;
+  salesPreserve();salesFillBuyer({});salesBuyerRecords=[];
+  const dialog=document.getElementById('sales-buyer-modal');dialog.hidden=false;
+  document.getElementById('sales-buyer-error').textContent='';
+  const drafts=document.getElementById('sales-draft-lookup');
+  drafts.replaceChildren(new Option(T('sales_draft_none'),''));
+  for(const [key,d] of salesDrafts)drafts.add(new Option((d.buyer.company||d.buyer.email)+' · '+d.buyer.country+' ('+Object.keys(d.cart).length+')',key));
+  const select=document.getElementById('sales-buyer-lookup');select.replaceChildren(new Option(T('sales_lookup_manual'),''));
+  const status=document.getElementById('sales-lookup-status');status.textContent=T('loading');
+  const version=++salesLookupVersion;
+  try{
+    const r=await fetch('/api/buyers',{cache:'no-store'});if(!r.ok)throw Error('lookup');
+    const data=await r.json();if(!Array.isArray(data))throw Error('lookup');
+    if(version!==salesLookupVersion||dialog.hidden)return;
+    salesBuyerRecords=data.filter(b=>b&&typeof b.email==='string'&&b.email);
+    salesBuyerRecords.forEach((b,i)=>select.add(new Option((b.company||b.name||b.email)+' — '+b.email,String(i))));
+    status.textContent='';
+  }catch(e){if(version===salesLookupVersion&&!dialog.hidden)status.textContent=T('sales_lookup_error');}
+}
+function closeSalesBuyer(){salesLookupVersion++;document.getElementById('sales-buyer-modal').hidden=true;salesBuyerRecords=[];document.getElementById('sales-buyer-lookup').replaceChildren();}
+function salesCanEdit(){if(!isAgentMode)return !salesAuthUnknown;if(salesSubmitting)return false;if(salesBuyer)return true;openSalesBuyer();return false;}
+function salesMatches(email,country){return !isAgentMode||(salesBuyer&&salesEmail(email)===salesEmail(salesBuyer.email)&&country===salesBuyer.country);}
+function salesFinish(){
+  if(!isAgentMode)return;
+  if(salesBuyer)salesDrafts.delete(salesDraftKey(salesBuyer.email,salesBuyer.country));
+  salesBuyer=null;Object.keys(cart).forEach(k=>delete cart[k]);
+  salesClearFields();document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');
+}
+document.getElementById('sales-buyer-lookup').addEventListener('change',e=>{if(e.target.value!==''){const b=salesBuyerRecords[Number(e.target.value)];if(b)salesFillBuyer(b);}});
+document.getElementById('sales-draft-lookup').addEventListener('change',e=>{const d=salesDrafts.get(e.target.value);if(d)salesFillBuyer(d.buyer);});
+document.getElementById('sales-buyer-form').addEventListener('submit',e=>{
+  e.preventDefault();if(salesSubmitting)return;
+  const email=salesEmail(document.getElementById('sales-buyer-email').value),country=BuyerCountries.getCountryCode(document.getElementById('sales-buyer-country').value);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!country){document.getElementById('sales-buyer-error').textContent=T('sales_country_note');return;}
+  const existing=salesBuyerRecords.find(b=>salesEmail(b.email)===email);
+  const known=BuyerCountries.getCountryCode(existing?.country);
+  if(known&&known!==country){document.getElementById('sales-buyer-error').textContent=T('sales_buyer_mismatch');return;}
+  salesApplyBuyer({email,country,company:document.getElementById('sales-buyer-company').value.trim(),name:document.getElementById('sales-buyer-name').value.trim(),phone:existing?.phone||''});
+});
+window.addEventListener('beforeunload',e=>{if(isAgentMode&&(Object.keys(cart).length||[...salesDrafts.values()].some(d=>Object.keys(d.cart).length))){e.preventDefault();e.returnValue='';}});
+
 let _pendingQrRef = null; // id produit scanné en attendant la confirmation du mode agent
 async function detectAgentMode() {
   try {
-    const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
+    const response=await fetch('/api/me',{cache:'no-store'});
+    if(!response.ok&&![401,403].includes(response.status)){salesAuthUnknown=true;return;}
+    const me=response.ok&&response.headers.get('content-type')?.includes('application/json')?await response.json():null;
     if (me && me.role) {
       isAgentMode = true;
       document.body.classList.add('sales-session-mode');
+      document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');
       document.querySelector('.sales-filter-summary').hidden=false;
       applyFilters();
       const bar = document.getElementById('agent-bar');
@@ -1436,7 +1530,7 @@ async function detectAgentMode() {
       // on ajoute maintenant la référence en attente.
       maybeAutoAddQrRef();
     }
-  } catch(e) {}
+  } catch(e) {salesAuthUnknown=true;}
 }
 
 // ── Mode présentation (showroom) — déclenché depuis l'agent-bar (mode agent) ──
@@ -1480,7 +1574,7 @@ document.addEventListener('visibilitychange', () => {
 // Appelé à la fois par le handler QR (au chargement) et par detectAgentMode
 // (quand le fetch /api/me se résout) — le premier qui trouve les 2 conditions gagne.
 function maybeAutoAddQrRef() {
-  if (!isAgentMode || !_pendingQrRef) return;
+  if (!isAgentMode || !salesBuyer || !_pendingQrRef) return;
   const pid = _pendingQrRef;
   _pendingQrRef = null;
   addRefIfAbsent(pid);
@@ -1491,6 +1585,7 @@ function maybeAutoAddQrRef() {
 // Ajout idempotent d'une référence (sans taille, sans quantité) : re-scanner
 // le même produit ne le retire pas et n'en crée pas de doublon.
 function addRefIfAbsent(pid) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|—';
   const product = productsData.find(p => p.id === pid);
@@ -1528,6 +1623,7 @@ function cartToItems() {
     .map(c => ({ product_id: c.product.id, size: c.size === '—' ? '' : (c.size || ''), variant_color: c.color || '', quantity: c.size === '—' ? 0 : c.qty }));
 }
 function openAgentSend() {
+  if(!salesCanEdit())return;
   const items = cartToItems();
   if (!items.length) { alert(T('agent_err_empty_cart')); return; }
   document.getElementById('agent-send-count').textContent = T('sales_ref_count',new Set(items.map(i=>i.product_id)).size)+' · '+T('agent_pieces_selected',items.reduce((s,i)=>s+i.quantity,0));
@@ -1549,11 +1645,12 @@ async function sendAgentSelectionFromCart() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.textContent=T('agent_err_email'); return; }
   const clientCountry=BuyerCountries.getCountryCode(document.getElementById('agent-send-country').value);
   if(!clientCountry){res.textContent=T('sales_country_note');return;}
+  if(!salesMatches(email,clientCountry)){res.textContent=T('sales_buyer_mismatch');return;}
   const items = cartToItems();
   if (!items.length) { res.innerHTML = '<span style="color:#e07a7a">' + T('agent_err_sel_empty') + '</span>'; return; }
   const btn = document.getElementById('agent-send-btn');
   if(btn.disabled)return;
-  btn.disabled = true; btn.textContent = T('sending');
+  btn.disabled = true; btn.textContent = T('sending');salesSubmitting=true;
   try {
     const r = await fetch('/api/brands/' + brandId + '/agent-selection', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1572,8 +1669,8 @@ async function sendAgentSelectionFromCart() {
     btn.textContent = T('agent_sent_btn');
     // Vider le panier après envoi
     Object.keys(cart).forEach(k => delete cart[k]);
-    localStorage.removeItem(CART_KEY);
-    sessionStorage.removeItem(CART_KEY);
+    if(isAgentMode)salesFinish();
+    else {localStorage.removeItem(CART_KEY);sessionStorage.removeItem(CART_KEY);}
     updateCartBar();
     if (typeof applyFilters === 'function') applyFilters(); else renderProducts();
     // Réinitialiser le formulaire d'envoi
@@ -1584,7 +1681,7 @@ async function sendAgentSelectionFromCart() {
     setTimeout(() => { btn.disabled = false; btn.textContent = T('agent_send_btn'); res.innerHTML = ''; }, 4000);
   } catch(e) {
     res.textContent=T('sales_unknown');res.style.color='var(--soft)';btn.disabled=false;btn.textContent=T('agent_send_btn');
-  }
+  } finally {salesSubmitting=false;}
 }
 
 function changeCurrency(code) {
@@ -1824,6 +1921,7 @@ document.getElementById('products-container').addEventListener('click', function
 });
 
 function toggleRefOnly(pid) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|—';
   const product = productsData.find(p => p.id === pid);
@@ -1844,6 +1942,7 @@ function toggleRefOnly(pid) {
 }
 
 function changeQty(pid, size, delta) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|' + size;
   const current = cart[k] ? cart[k].qty : 0;
@@ -1990,6 +2089,7 @@ document.getElementById('btn-next').addEventListener('click', function() {
     if (!name || !email) { alert(T('err_name_email')); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert(T('err_email')); return; }
     if (!country) { alert(T('err_country')); return; }
+    if(!salesMatches(email,country)){alert(T('sales_buyer_mismatch'));return;}
     goToPage(3);
   } else if (currentPage === 3) {
     if(Object.values(cart).some(l=>l.size==='—')){showToast(T('sales_placeholder'));return;}
@@ -2314,7 +2414,8 @@ document.getElementById('btn-sign-confirm').addEventListener('click', submitOrde
 
 async function submitOrder() {
   const btn = document.getElementById('btn-sign-confirm');
-  if(btn.disabled)return;
+  if(btn.disabled||salesSubmitting)return;
+  if(!salesMatches(document.getElementById('c-email').value,document.getElementById('c-country').value)){const err=document.getElementById('order-warning');if(err)err.textContent=T('sales_buyer_mismatch');return;}
   if(Object.values(cart).some(l=>l.size==='—')){const err=document.getElementById('order-warning');if(err)err.textContent=T('sales_placeholder');return;}
   btn.disabled = true;
   btn.textContent = T('sending');
@@ -2498,9 +2599,9 @@ function showSuccess(email, offline, orderId, pdfToken) {
   }
   document.getElementById('success-buyer-space-link').href = '/buyer/' + brandId;
 
-  // Clear saved cart after successful order
-  localStorage.removeItem(CART_KEY);
-  sessionStorage.removeItem(CART_KEY);
+  // Do not touch the public buyer's storage from the staff session.
+  if(!isAgentMode){localStorage.removeItem(CART_KEY);sessionStorage.removeItem(CART_KEY);}
+  else if(!offline){if(salesBuyer)salesDrafts.delete(salesDraftKey(salesBuyer.email,salesBuyer.country));salesBuyer=null;Object.keys(cart).forEach(k=>delete cart[k]);document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');}
 
   _successOrderId = orderId;
   _successOrderToken = pdfToken || null;

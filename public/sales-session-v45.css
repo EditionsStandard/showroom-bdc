@@ -56,3 +56,14 @@ body.sales-session-mode .recap-edit-btn{min-height:40px;min-width:30px}
 body.sales-session-mode.presentation-mode.pres-lookbook .sales-filter-summary,body.sales-session-mode.presentation-mode .sales-filter-summary{display:none!important}
 @media(min-width:1200px){body.sales-session-mode #products-container{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:640px){body.sales-session-mode #products-container{grid-template-columns:minmax(0,1fr);gap:14px}body.sales-session-mode .size-rows{grid-template-columns:repeat(2,minmax(0,1fr))}.sales-session-title{gap:10px}.sales-wordmark{width:100px}body.sales-session-mode .header-meta{flex-wrap:wrap;gap:8px}body.sales-session-mode .cart-info strong{font-size:18px}body.sales-session-mode .cart-info span{font-size:10px}body.sales-session-mode .btn-next{padding:10px 14px;max-width:45%;white-space:normal}}
+
+#sales-buyer-current{font-size:12px;color:var(--soft);margin-top:5px;overflow-wrap:anywhere}
+#sales-buyer-modal[hidden]{display:none!important}
+#sales-buyer-modal{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.62)}
+#sales-buyer-modal>div{background:var(--dark);color:var(--white);border-radius:20px;padding:22px;width:100%;max-width:480px;max-height:calc(100dvh - 32px);overflow:auto}
+#sales-buyer-modal h3{font-size:22px;letter-spacing:-.03em;margin-bottom:8px}
+#sales-buyer-modal p{font-size:12px;line-height:1.55;color:var(--soft);margin:8px 0}
+#sales-buyer-modal input,#sales-buyer-modal select{width:100%;font-size:16px;min-height:44px;background:var(--dark);color:var(--white);border:1px solid var(--border);border-radius:10px;padding:10px}
+.sales-buyer-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.sales-buyer-actions button,.sales-switch-buyer{border:1px solid var(--border);border-radius:999px;min-height:44px;padding:10px 15px;background:var(--dark);color:var(--white);cursor:pointer}
+.sales-buyer-actions button[type=submit]{background:var(--accent);color:var(--black);border:0}
