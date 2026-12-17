@@ -41,6 +41,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    });
    await page.goto(server.baseUrl+'/portal');await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&document.getElementById('save-status-cart').classList.contains('saved'));
    await page.evaluate(async({brand,product})=>{await openBrand(brand);changeQty(product,'M',1,'Gold');showView('cart');await PortalCart.sync();},{brand,product});
+   assert.match(await page.locator('#cart-budget-summary').innerText(),/12\.50/);
+   assert.match(await page.locator('#btn-confirm-order').innerText(),lang==='fr'?/proposition de commande/i:/order proposal/i);
    const base=(await api('/api/portal/cart-state')).body,remote=JSON.parse(JSON.stringify(base.cart));Object.values(remote)[0].qty=2;
    assert.equal((await api('/api/portal/cart-state','PUT',{cart_id:base.cart_id,revision:base.revision,cart:remote})).status,200);
    await page.locator('[data-cart-input]').first().fill('3');await page.locator('[data-cart-input]').first().dispatchEvent('change');
