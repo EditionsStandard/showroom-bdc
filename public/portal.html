@@ -102,7 +102,8 @@
   .user-chevron { font-size: 9px; opacity: .6; transition: transform .2s; }
   .user-menu.open .user-chevron { transform: rotate(180deg); }
   .user-dropdown { display: none; position: absolute; right: 0; top: calc(100% + 8px); background: var(--dark); border: 1px solid var(--border); border-radius: 0; min-width: 220px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.5); z-index: var(--z-dropdown); }
-  .user-menu.open .user-dropdown { display: block; }
+  .user-menu.open .user-dropdown { display: block; max-height: min(75vh, 560px); overflow-y: auto; overscroll-behavior: contain; }
+  @media (max-width:640px) { #dd-catalog,#dd-cart,#dd-orders,#dd-favs,#dd-profile { display:none; } }
   .user-dropdown-header { padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .user-dropdown-header .uname { font-size: 13px; font-weight: 600; color: var(--white); }
   .user-dropdown-header .uemail { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -1558,6 +1559,11 @@ function applyLang() {
             <div class="uemail" id="dd-email">—</div>
             <div class="ucompany" id="dd-company"></div>
           </div>
+          <button id="dd-catalog" class="dropdown-item" onclick="closeUserMenu();showView('catalog')"><span data-ux-label="mn_catalog">Catalogue</span></button>
+          <button id="dd-cart" class="dropdown-item" onclick="closeUserMenu();showView('cart')"><span data-ux-label="cart_title">Ma sélection</span></button>
+          <button id="dd-orders" class="dropdown-item" onclick="closeUserMenu();showView('orders')"><span data-ux-label="nav_orders">Mes commandes</span></button>
+          <button id="dd-favs" class="dropdown-item" onclick="closeUserMenu();showView('favs')"><span data-ux-label="nav_favs">Mes favoris</span></button>
+          <button id="dd-profile" class="dropdown-item" onclick="closeUserMenu();showView('account')"><span data-ux-label="nav_profile">Mon profil</span></button>
           <button id="dd-shortlist" class="dropdown-item" onclick="closeUserMenu();showView('shortlist')">🔖 <span data-t="shortlist_title">Ma shortlist</span></button>
           <button id="dd-brightness" class="dropdown-item" onclick="toggleBrightMode();closeUserMenu()">☀ <span data-ux-label="mn_brightness">Luminosité</span></button>
           <div class="dropdown-sep"></div>

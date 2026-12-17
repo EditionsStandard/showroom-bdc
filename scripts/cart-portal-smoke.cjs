@@ -1,5 +1,5 @@
 'use strict';
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {browserType,profiles,contextOptions}=require('./buyer-browser-profiles.cjs');
 const {startServer,withDb,id}=require('../test/helpers');
 const {randomUUID,createHmac}=require('node:crypto');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
@@ -13,8 +13,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await c.query("INSERT INTO brands(id,name,subscription_status,min_per_reference,cgv_text) VALUES($1,'Synthetic cart brand','active',1,'Synthetic terms')",[brand]);
    await c.query("INSERT INTO products(id,brand_id,reference,price,price_retail,sizes,color,stock_enabled,stock_qty,variants) VALUES($1,$2,'CART-UI-ONLY',12.5,32.5,'M','Gold',true,100,$3)",[product,brand,JSON.stringify([{color:'Gold'},{color:'Silver'}])]);
   });
-  browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
-  for(const width of [360,1440])for(const lang of ['fr','en']){
+  browser=await browserType.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
+  for(const profile of profiles)for(const lang of ['fr','en']){
+   const {width,name}=profile;
    const buyer=id('buyer'),sid=randomUUID(),now=Date.now();
    await db(async c=>{
     await c.query("INSERT INTO buyers(id,email,password_hash,name,company,country) VALUES($1,$2,'not-a-password','Synthetic Buyer','Synthetic Shop','FR')",[buyer,buyer+'@example.test']);
@@ -23,7 +24,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    const signed='s:'+sid+'.'+createHmac('sha256','test-secret-not-for-production').update(sid).digest('base64').replace(/=+$/,'');
    const cookie='sid='+encodeURIComponent(signed);
    const api=async(url,method='GET',body)=>{const r=await fetch(server.baseUrl+url,{method,headers:{Cookie:cookie,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});return {status:r.status,body:await r.json()};};
-   const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block'});
+   const context=await browser.newContext(contextOptions(profile));
    await context.addCookies([{name:'sid',value:encodeURIComponent(signed),url:server.baseUrl}]);
    await context.addInitScript(lang=>localStorage.setItem('portal_lang',lang),lang);
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -57,7 +58,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await page.evaluate(()=>PortalCart.sync().catch(()=>{}));
    await page.locator('[data-cart-reread]').click();await page.locator('[data-cart-new-intent]').waitFor();
    assert.match(await page.locator('#cart-sync-panel').innerText(),lang==='fr'?/version locale/:/local version/);
-   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-conflict-${width}-${lang}.png`)});}
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-conflict-${name}-${lang}.png`)});}
    await page.locator('[data-cart-new-intent]').check();await page.locator('[data-cart-local]').click();
    await page.waitForFunction(()=>document.getElementById('cart-sync-panel').hidden);await page.evaluate(()=>PortalCart.sync());
    assert.equal(Object.values((await api('/api/portal/cart-state')).body.cart)[0].qty,3);
@@ -66,7 +67,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await context.setOffline(false);await page.evaluate(()=>PortalCart.sync());
    assert.deepEqual((await api('/api/portal/cart-state')).body.cart,{});
    await page.evaluate(async original=>{cart=original;saveCart();await PortalCart.sync();renderCart(true);},original);
-   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-ready-${width}-${lang}.png`)});}
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-ready-${name}-${lang}.png`)});}
    await page.locator('#ck-name').fill('Synthetic Buyer');await page.locator('#ck-country').selectOption('FR');
    await page.evaluate(()=>{document.querySelectorAll('.cgv-brand-checkbox').forEach(cb=>{cb.disabled=false;cb.checked=true;openedCgvBrands.add(cb.dataset.brandId);});sigMode='type';document.getElementById('sig-typed').value='Synthetic Buyer';});
    oldSnapshot=(await api('/api/portal/cart-state')).body;
@@ -74,7 +75,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    assert.equal(posts,1);assert.ok(payload.request_key);assert.equal(await page.locator('#cart-pending-dialog').evaluate(el=>el.open),true);await page.keyboard.press('Escape');assert.equal(await page.locator('#cart-pending-dialog').evaluate(el=>el.open),true);
    const persisted=await page.evaluate(()=>localStorage.getItem('buyer_cart_attempt_v2:'+encodeURIComponent(me.id)));
    assert.ok(persisted.includes(payload.request_key));assert.equal(persisted.includes('data:image'),false);
-   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-pending-${width}-${lang}.png`)});
+   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-pending-${name}-${lang}.png`)});
    holdRead=width===1440;await page.reload();await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&typeof me!=='undefined'&&me?.id);
    await page.evaluate(()=>showView('cart'));await page.locator('[data-cart-recover]').waitFor();
    if(width===1440){
@@ -90,8 +91,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    const count=await db(async c=>Number((await c.query('SELECT COUNT(*) AS n FROM orders WHERE buyer_id=$1',[buyer])).rows[0].n));assert.equal(count,width===1440?1:0);
    assert.equal(posts,1);assert.equal(await page.evaluate(()=>localStorage.getItem('buyer_cart_attempt_v2:'+encodeURIComponent(me.id))),null);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
-   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-resolved-${width}-${lang}.png`)});
-   console.log(`PASS real local server cart conflict, explicit choice, reload and ${width===1440?'lost response recovery':'unknown attempt closure'}: ${width}px ${lang}`);
+   if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-resolved-${name}-${lang}.png`)});
+   console.log(`PASS real local server cart conflict, explicit choice, reload and ${width===1440?'lost response recovery':'unknown attempt closure'}: ${name} ${lang}`);
    await page.evaluate(()=>{localStorage.setItem('buyer_cart_attempt_v2:test','test');portalLogout();});assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('portal_cart_')||k.startsWith('buyer_cart_attempt_v2:'))),false);
    await context.close();
   }
