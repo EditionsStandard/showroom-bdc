@@ -21,6 +21,8 @@ const root=path.resolve(__dirname,'..');
         const send=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
         if(url.pathname==='/portal')return route.fulfill({contentType:'text/html',body:fs.readFileSync(root+'/public/portal.html','utf8')});
         if(['/countries.js','/ordering-rules.js','/buyer-tools.js','/buyer-email-preferences.js','/buyer-cart-client.js','/buyer-cart-portal.js'].includes(url.pathname))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
+        if(['/es-brand-theme.css','/fonts/brand.css'].includes(url.pathname))return route.fulfill({contentType:'text/css',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
+        if(/^\/fonts\/ibm-plex-mono-[a-z0-9-]+\.woff2$/.test(url.pathname))return route.fulfill({contentType:'font/woff2',body:fs.readFileSync(root+'/public'+url.pathname)});
         if(url.pathname==='/logo.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(root+'/public/logo.svg','utf8')});
         if(url.pathname==='/api/portal/me')return send({id:'synthetic-buyer',email:'synthetic@example.test',name:'Synthetic buyer',company:'Synthetic shop',country:'FR'});
         if(url.pathname==='/api/portal/brands')return send([]);
@@ -69,6 +71,7 @@ const root=path.resolve(__dirname,'..');
         return route.fulfill({status:404,body:''});
       }));
       await page.goto('http://showroom.test/portal');
+      assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--es-brown').trim().toLowerCase()),'#33251f');
       await page.waitForFunction(()=>window._pingInterval&&document.querySelector('#dash-pending').dataset.state==='error'&&document.querySelector('#dash-orders').dataset.state==='ready');
       assert.match(await page.locator('#dash-orders').innerText(),/INITIAL-ORDER/);
       assert.doesNotMatch(await page.locator('#dash-next-action').innerText(),/tout est à jour|Nothing needs/i);
@@ -158,7 +161,15 @@ const root=path.resolve(__dirname,'..');
       await page.evaluate(()=>showView('dashboard'));
       await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-catalog')).display==='none');
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard horizontal overflow');
-      if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-final-${name}-${lang}.png`)});
+      if(process.env.SCREENSHOT_DIR){
+        await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-final-${name}-${lang}.png`)});
+        const prior=await page.locator('html').getAttribute('data-theme');
+        for(const mode of ['dark','light']){
+          await page.evaluate(mode=>document.documentElement.setAttribute('data-theme',mode),mode);
+          await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-${mode}-${name}-${lang}.png`),animations:'disabled'});
+        }
+        await page.evaluate(prior=>prior===null?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',prior),prior);
+      }
       assert.deepEqual(errors,[]);
       console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${name} ${lang}`);
       await context.close();

@@ -12,6 +12,7 @@ const {startServer}=require('../test/helpers'),fixture=require('../test/email-li
     const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.message));
     await page.goto(f.activation.href);await page.waitForFunction(()=>!document.getElementById('action').hidden);
     assert.equal(new URL(page.url()).hash,'');assert.equal(await page.locator('html').getAttribute('lang'),lang);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--black').trim().toLowerCase()),'#33251f');
     assert.equal((await pool.query('SELECT activation_pending FROM buyers WHERE id=$1',[f.buyer])).rows[0].activation_pending,true);
     if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`activation-${name}-${lang}.png`)});
     await page.locator('#password').fill('Synthetic password 123!');await page.locator('#confirmation').fill('Different password 123!');await page.locator('#submit').click();await page.waitForFunction(()=>document.getElementById('status').textContent.length>0);

@@ -71,7 +71,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    await context.setOffline(false);await page.evaluate(()=>PortalCart.sync());
    assert.deepEqual((await api('/api/portal/cart-state')).body.cart,{});
    await page.evaluate(async original=>{cart=original;saveCart();await PortalCart.sync();renderCart(true);},original);
-   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-ready-${name}-${lang}.png`)});}
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-ready-${name}-${lang}.png`)});
+     const prior=await page.locator('html').getAttribute('data-theme');
+     for(const mode of ['dark','light']){await page.evaluate(mode=>document.documentElement.setAttribute('data-theme',mode),mode);await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-ready-${mode}-${name}-${lang}.png`),animations:'disabled'});}
+     await page.evaluate(prior=>prior===null?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',prior),prior);
+   }
    await page.locator('#ck-name').fill('Synthetic Buyer');await page.locator('#ck-country').selectOption('FR');
    await page.evaluate(()=>{document.querySelectorAll('.cgv-brand-checkbox').forEach(cb=>{cb.disabled=false;cb.checked=true;openedCgvBrands.add(cb.dataset.brandId);});sigMode='type';document.getElementById('sig-typed').value='Synthetic Buyer';});
    oldSnapshot=(await api('/api/portal/cart-state')).body;
