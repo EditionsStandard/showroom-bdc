@@ -101,3 +101,17 @@ h2.section-title{font-family:var(--v45-ui);font-size:clamp(23px,2.5vw,36px);line
 .v45-cart-brand .swipe-content{background:var(--dark)!important}
 .v45-cart-brand [data-cart-input]{border-radius:8px}
 @media(max-width:640px){.v45-catalog-lead{align-items:flex-start;flex-direction:column;gap:8px}.v45-cart-brand{padding:10px}.v45-budget-summary{padding:16px}.v45-filter-summary{font-size:12px}.v45-cart-brand .swipe-content{gap:7px!important}}
+
+/* Buyer relationship / orders / account */
+.v45-lead-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.v45-showroom-link{color:var(--white);text-decoration:underline;text-underline-offset:4px;font-size:13px;line-height:1.55;display:inline-block;padding:8px 0}
+.v45-appt-modal{border-radius:20px;padding:25px;max-height:calc(100dvh - 32px);overflow:auto}
+.v45-appt-modal input,.v45-appt-modal select,.v45-appt-modal textarea{border:1px solid var(--border)!important;border-radius:10px!important;padding:10px!important;font-size:16px!important;background:var(--dark)!important;min-width:0}
+.v45-appt-modal button{border-radius:999px!important;min-height:44px}
+#appt-feedback:not(:empty){padding:12px;background:var(--mid);border-radius:10px;margin:12px 0}
+.v45-appointment-row,.v45-appointment-section{background:var(--dark);padding:16px;border-radius:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#view-account .card,.v45-account-panel{background:var(--dark);border-radius:16px!important;border:1px solid var(--v45-line)!important}
+#view-account .card h3{font-family:var(--v45-ui)!important;text-transform:none!important;letter-spacing:0!important;font-size:17px!important}
+#orders-sort{border:1px solid var(--border)!important;border-radius:12px!important;padding:10px!important}
+.order-card{background:var(--dark);cursor:default}
+@media(max-width:640px){.v45-appt-modal{padding:18px}.v45-lead-actions{gap:6px}.v45-appointment-row,.v45-appointment-section{padding:12px}}

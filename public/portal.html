@@ -912,6 +912,7 @@ const TRANSLATIONS = {
     dash_brands: 'Marques',
     nav_dashboard: 'Accueil', nav_favs: 'Mes favoris',
     mn_catalog: 'Catalogue', mn_orders: 'Commandes', mn_favs: 'Favoris', mn_profile: 'Profil', mn_cart: 'Sélection', mn_brightness: 'Luminosité', mn_navigation: 'Navigation principale',
+    ux_showroom_booking: 'Réserver une visite au showroom', ux_showroom_booking_note: 'Consultez le formulaire de réservation du showroom.', ux_appt_request_note: 'Demande de rendez-vous par marque, sous réserve de disponibilité. Pour la Fashion Week, utilisez la réservation du showroom.', ux_appt_unknown: 'La réponse du serveur est indisponible. Vérifiez vos rendez-vous avant de réessayer.', ux_appt_phone_note: 'Le téléphone enregistré dans votre profil sera utilisé.', ux_appt_empty: 'Aucun rendez-vous enregistré.', ux_appt_error: 'Impossible de charger vos rendez-vous.', ux_cancel: 'Annuler',
     ux_catalog_heading: 'Collections', ux_filter_reset: 'Réinitialiser les filtres', ux_product_count: n => n+' référence'+(n===1?'':'s'), ux_search_label: 'Rechercher dans les collections',
     ux_export: 'Exporter', ux_share: 'Partager', ux_clear: 'Tout effacer', ux_po: 'N° de commande acheteur (facultatif)', ux_sig_type: 'Ou tapez votre nom comme signature', ux_sig_typed: 'Signature (nom tapé)', ux_sig_draw: 'Revenir à la signature manuscrite', ux_full_name: 'Prénom Nom', ux_units: 'article(s)', ux_wholesale: 'Wholesale HT', ux_ratio: 'Coefficient PVC / wholesale', ux_product_selection: 'Votre sélection pour cette référence', ux_budget: 'Total wholesale HT', ux_partial_budget: 'Sous-total connu HT — prix sur demande exclus', ux_estimate: 'Conversion indicative — montant de référence en EUR', ux_minimum: 'Minimum de commande non atteint — complétez votre sélection pour valider.',
     account_title: 'Mon profil', account_info: 'Informations personnelles', account_save: 'Enregistrer les modifications',
@@ -928,7 +929,7 @@ const TRANSLATIONS = {
     cgv_modal_title: (brand) => `${brand} — Conditions générales de vente`,
     cgv_btn_label: (brand) => `${brand} — Conditions générales de vente`,
     brand_video_mute: 'Couper le son', brand_video_unmute: 'Activer le son',
-    book_appointment: 'Prendre RDV', appt_title: 'Prendre rendez-vous', appt_date: 'Date souhaitée', appt_time: 'Heure', appt_phone: 'Téléphone', appt_notes: 'Message (optionnel)', appt_send: 'Confirmer le RDV', appt_success: 'Rendez-vous demandé ✓',
+    book_appointment: 'Prendre RDV', appt_title: 'Prendre rendez-vous', appt_date: 'Date souhaitée', appt_time: 'Heure', appt_phone: 'Téléphone', appt_notes: 'Message (optionnel)', appt_send: 'Envoyer la demande', appt_success: 'Rendez-vous demandé ✓',
     appt_err_datetime: 'Veuillez choisir une date et une heure.',
     my_appts_title: 'Mes rendez-vous', my_appts_cancel: 'Annuler', my_appts_cancel_confirm: 'Annuler ce rendez-vous ?', my_appts_cancelled: 'Rendez-vous annulé', my_appts_video: 'Rejoindre la visio',
     img_unavailable: 'Image indisponible', compare_limit: 'Maximum 3 produits à comparer.',
@@ -1106,6 +1107,7 @@ const TRANSLATIONS = {
     dash_brands: 'Brands',
     nav_dashboard: 'Home', nav_favs: 'My favourites',
     mn_catalog: 'Catalog', mn_orders: 'Orders', mn_favs: 'Favorites', mn_profile: 'Profile', mn_cart: 'Selection', mn_brightness: 'High visibility', mn_navigation: 'Main navigation',
+    ux_showroom_booking: 'Book a showroom visit', ux_showroom_booking_note: 'Visit the showroom booking form.', ux_appt_request_note: 'Brand appointment request, subject to availability. For Fashion Week, use showroom booking.', ux_appt_unknown: 'The server response is unavailable. Check your appointments before trying again.', ux_appt_phone_note: 'The phone number in your profile will be used.', ux_appt_empty: 'No appointments recorded.', ux_appt_error: 'Unable to load your appointments.', ux_cancel: 'Cancel',
     ux_catalog_heading: 'Collections', ux_filter_reset: 'Reset filters', ux_product_count: n => n+' reference'+(n===1?'':'s'), ux_search_label: 'Search collections',
     ux_export: 'Export', ux_share: 'Share', ux_clear: 'Clear all', ux_po: 'Buyer PO number (optional)', ux_sig_type: 'Or type your name as your signature', ux_sig_typed: 'Signature (typed name)', ux_sig_draw: 'Return to handwritten signature', ux_full_name: 'Full name', ux_units: 'item(s)', ux_wholesale: 'Wholesale excl. VAT', ux_ratio: 'RRP / wholesale ratio', ux_product_selection: 'Your selection for this reference', ux_budget: 'Wholesale total excl. VAT', ux_partial_budget: 'Known subtotal excl. VAT — price on request excluded', ux_estimate: 'Indicative conversion — reference amount in EUR', ux_minimum: 'Order minimum not reached — complete your selection to continue.',
     account_title: 'My profile', account_info: 'Personal information', account_save: 'Save changes',
@@ -1122,7 +1124,7 @@ const TRANSLATIONS = {
     cgv_modal_title: (brand) => `${brand} — Terms & Conditions`,
     cgv_btn_label: (brand) => `${brand} — Terms & Conditions`,
     brand_video_mute: 'Mute', brand_video_unmute: 'Unmute',
-    book_appointment: 'Book appointment', appt_title: 'Book an appointment', appt_date: 'Preferred date', appt_time: 'Time', appt_phone: 'Phone', appt_notes: 'Message (optional)', appt_send: 'Confirm appointment', appt_success: 'Appointment requested ✓',
+    book_appointment: 'Book appointment', appt_title: 'Book an appointment', appt_date: 'Preferred date', appt_time: 'Time', appt_phone: 'Phone', appt_notes: 'Message (optional)', appt_send: 'Request appointment', appt_success: 'Appointment requested ✓',
     appt_err_datetime: 'Please select a date and time.',
     my_appts_title: 'My appointments', my_appts_cancel: 'Cancel', my_appts_cancel_confirm: 'Cancel this appointment?', my_appts_cancelled: 'Appointment cancelled', my_appts_video: 'Join video call',
     img_unavailable: 'Image unavailable', compare_limit: 'Maximum 3 products to compare.',
@@ -1580,7 +1582,7 @@ function applyLang() {
   <div id="view-dashboard" class="view-section" style="opacity:1">
     <header class="v45-buyer-lead">
       <div><p class="v45-kicker">PRIVATE SHOWROOM</p><h2 class="section-title" id="dash-hello">Bonjour</h2></div>
-      <button type="button" class="btn btn-primary" onclick="showView('catalog')" data-t="dash_view_catalog">Découvrir les collections</button>
+      <div class="v45-lead-actions"><button type="button" class="btn btn-primary" onclick="showView('catalog')" data-t="dash_view_catalog">Découvrir les collections</button><a class="v45-showroom-link" href="https://editionsstandard.com/book-appointment" target="_blank" rel="noopener noreferrer" data-t="ux_showroom_booking">Réserver une visite au showroom</a></div>
     </header>
     <div id="dash-next-action" role="status" aria-live="polite" class="panel v45-action-panel"></div>
     <div id="dash-pending-wrap" style="margin-bottom:26px;display:none">
@@ -1696,9 +1698,9 @@ function applyLang() {
     <div id="shortlist-list"></div>
   </div>
 
-  <div id="view-account" class="view-section" style="display:none;opacity:1;max-width:680px">
-    <div id="company-tools" style="border:1px solid var(--border);padding:18px;margin-bottom:24px"></div>
+  <div id="view-account" class="view-section" style="display:none;opacity:1;max-width:840px">
     <h2 class="section-title">Mon profil</h2>
+    <div id="company-tools" class="v45-account-panel" style="padding:18px;margin-bottom:24px"></div>
     <div id="buyer-email-preferences" class="card" style="padding:24px;margin-bottom:24px;border:1px solid var(--border)"></div>
     <div id="buyer-interest-preferences" class="card" style="padding:24px;margin-bottom:24px;border:1px solid var(--border)"></div>
 
@@ -1850,28 +1852,32 @@ function applyLang() {
 
 <!-- Modal RDV -->
 <div class="gmodal-overlay" id="modal-appt">
-  <div class="gmodal" style="max-width:440px;width:100%">
-    <h3 id="appt-title" style="margin-bottom:20px;font-family:var(--dot),monospace;letter-spacing:.04em"></h3>
+  <div class="gmodal v45-appt-modal" role="dialog" aria-modal="true" aria-labelledby="appt-title" style="max-width:480px;width:100%">
+    <h3 id="appt-title" style="margin-bottom:12px;font-family:var(--v45-ui);font-size:23px;letter-spacing:-.03em"></h3>
+    <p class="buyer-help" data-t="ux_appt_request_note">Demande de rendez-vous par marque, sous réserve de disponibilité.</p>
+    <a class="v45-showroom-link" href="https://editionsstandard.com/book-appointment" target="_blank" rel="noopener noreferrer" data-t="ux_showroom_booking">Réserver une visite au showroom</a>
+    <div id="appt-feedback" role="status" aria-live="polite" class="buyer-help"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
       <div>
-        <label style="font-size:11px;color:#888;font-weight:600;display:block;margin-bottom:4px" data-t="appt_date">Date</label>
+        <label for="appt-date" style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px" data-t="appt_date">Date</label>
         <input type="date" id="appt-date" style="width:100%;box-sizing:border-box;padding:9px 2px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;font-size:13px">
       </div>
       <div>
-        <label style="font-size:11px;color:#888;font-weight:600;display:block;margin-bottom:4px" data-t="appt_time">Heure</label>
+        <label for="appt-time" style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px" data-t="appt_time">Heure</label>
         <select id="appt-time" style="width:100%;box-sizing:border-box;padding:9px 2px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;font-size:13px"></select>
       </div>
     </div>
     <div style="margin-bottom:12px">
-      <label style="font-size:11px;color:#888;font-weight:600;display:block;margin-bottom:4px" data-t="appt_phone">Téléphone</label>
-      <input type="tel" id="appt-phone" placeholder="+33 6 …" style="width:100%;box-sizing:border-box;padding:9px 2px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;font-size:13px">
+      <label for="appt-phone" style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px" data-t="appt_phone">Téléphone</label>
+      <input type="tel" id="appt-phone" readonly aria-describedby="appt-phone-help" placeholder="—" style="width:100%;box-sizing:border-box;padding:9px 2px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;font-size:13px">
     </div>
+    <p class="buyer-help" id="appt-phone-help" data-t="ux_appt_phone_note">Le téléphone enregistré dans votre profil sera utilisé.</p>
     <div style="margin-bottom:20px">
-      <label style="font-size:11px;color:#888;font-weight:600;display:block;margin-bottom:4px" data-t="appt_notes">Message</label>
+      <label for="appt-notes" style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:4px" data-t="appt_notes">Message</label>
       <textarea id="appt-notes" rows="3" style="width:100%;box-sizing:border-box;padding:9px 2px;background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;font-size:13px;resize:vertical"></textarea>
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
-      <button onclick="document.getElementById('modal-appt').classList.remove('open')" style="padding:10px 12px;border-radius:0;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-family:inherit;letter-spacing:.1em;text-transform:uppercase">Annuler</button>
+      <button onclick="document.getElementById('modal-appt').classList.remove('open')" style="padding:10px 12px;border-radius:0;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-family:inherit;letter-spacing:.1em;text-transform:uppercase" data-t="ux_cancel">Annuler</button>
       <button onclick="submitAppt()" style="padding:10px 22px;border-radius: 0;border:none;background:var(--accent);color:var(--black);font-weight:700;cursor:pointer;font-size:13px;font-family:var(--dot),monospace;letter-spacing:.04em" data-t="appt_send">Confirmer</button>
     </div>
   </div>
@@ -2163,27 +2169,38 @@ function openApptModal(brandId) {
       return `<option value="${hh}:${m}">${hh}h${m}</option>`;
     }).join('');
   }
-  document.getElementById('appt-phone').value = '';
+  document.getElementById('appt-phone').value = me?.phone || '';
+  document.getElementById('appt-feedback').textContent = '';
   document.getElementById('appt-notes').value = '';
   document.getElementById('modal-appt').classList.add('open');
 }
 async function submitAppt() {
   const date = document.getElementById('appt-date').value;
   const time = document.getElementById('appt-time').value;
-  const phone = document.getElementById('appt-phone').value.trim();
   const notes = document.getElementById('appt-notes').value.trim();
   if (!date || !time) { showPortalToast(t('appt_err_datetime'), true); return; }
   const apptBtn = document.querySelector('#modal-appt button[onclick="submitAppt()"]');
+  if (apptBtn?.disabled) return;
+  const feedback = document.getElementById('appt-feedback');
+  feedback.textContent = '';
   if (apptBtn) { apptBtn.disabled = true; apptBtn.textContent = '\u2026'; }
   try {
     const r = await fetch('/api/portal/appointments', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ brand_id: _apptBrandId, slot_date: date, slot_time: time, client_phone: phone, notes })
+      body: JSON.stringify({ brand_id: _apptBrandId, slot_date: date, slot_time: time, notes })
     });
-    document.getElementById('modal-appt').classList.remove('open');
-    if (r.ok) showPortalToast(t('appt_success'));
-    else { const e = await r.json().catch(()=>{}); showPortalToast(e?.error || t('err_generic'), true); }
-  } finally {
+    if (r.ok) {
+      const result = await r.json().catch(()=>null);
+      if (result?.ok !== true) { feedback.textContent = t('ux_appt_unknown'); return; }
+      document.getElementById('modal-appt').classList.remove('open');
+      showPortalToast(t('appt_success'));
+      loadMyAppointments();
+    } else {
+      const e = await r.json().catch(()=>({}));
+      feedback.textContent = r.status >= 500 ? t('ux_appt_unknown') : (e?.error || t('err_generic'));
+    }
+  } catch(e) { feedback.textContent = t('ux_appt_unknown'); }
+  finally {
     if (apptBtn) { apptBtn.disabled = false; apptBtn.textContent = t('appt_send') || 'Confirmer'; }
   }
 }
@@ -4018,9 +4035,9 @@ async function loadOrders() {
   const list = document.getElementById('orders-list');
   list.innerHTML = `<p class="msg" style="color:var(--muted)">${t('orders_loading_msg')}</p>`;
   let data;
-  try { data = await fetch('/api/portal/orders').then(r => r.json()); }
-  catch(e) { list.innerHTML = `<p class="msg" style="color:var(--soft)">${t('orders_load_err')} <button onclick="loadOrders()" class="btn-secondary" style="font-size:12px;padding:6px 14px">${t('orders_retry')}</button></p>`; return; }
-  if (!data.length) { list.innerHTML = `<div style="text-align:center;padding:48px 20px"><div style="font-size:40px;margin-bottom:16px;opacity:.4">📋</div><p style="font-family:'Plex Mono','Space Mono',monospace;color:var(--soft);margin-bottom:20px">${t('orders_empty')}</p><button onclick="showView('catalog')" class="btn-secondary" style="font-size:13px;padding:10px 22px">${t('orders_browse')}</button></div>`; return; }
+  try { const r = await fetch('/api/portal/orders'); if(!r.ok) throw Error('orders_unavailable'); data = await r.json(); if(!Array.isArray(data)) throw Error('orders_invalid'); }
+  catch(e) { ordersData=[]; list.innerHTML = `<p class="msg" style="color:var(--soft)">${t('orders_load_err')} <button onclick="loadOrders()" class="btn-secondary" style="font-size:12px;padding:6px 14px">${t('orders_retry')}</button></p>`; return; }
+  if (!data.length) { ordersData=[]; list.innerHTML = `<div style="text-align:center;padding:48px 20px"><div style="font-size:40px;margin-bottom:16px;opacity:.4">📋</div><p style="font-family:'Plex Mono','Space Mono',monospace;color:var(--soft);margin-bottom:20px">${t('orders_empty')}</p><button onclick="showView('catalog')" class="btn-secondary" style="font-size:13px;padding:10px 22px">${t('orders_browse')}</button></div>`; return; }
   ordersData = data;
   applySortOrders();
 }
@@ -4028,17 +4045,17 @@ async function loadOrders() {
 async function loadMyAppointments() {
   const wrap = document.getElementById('my-appointments');
   let data;
-  try { data = await fetch('/api/portal/appointments').then(r => r.json()); }
-  catch(e) { return; } // section discrète — une erreur réseau ici n'empêche pas de voir ses commandes
-  if (!Array.isArray(data) || !data.length) { wrap.innerHTML = ''; return; }
+  try { const r = await fetch('/api/portal/appointments'); if(!r.ok) throw Error('appointments_unavailable'); data=await r.json(); if(!Array.isArray(data))throw Error('appointments_invalid'); }
+  catch(e) { wrap.innerHTML = '<div class="v45-appointment-section"><p>'+esc(t('ux_appt_error'))+'</p><button class="btn-secondary" onclick="loadMyAppointments()">'+esc(t('orders_retry'))+'</button></div>'; return; }
+  if (!data.length) { wrap.innerHTML = '<div class="v45-appointment-section"><p>'+esc(t('ux_appt_empty'))+'</p><a class="v45-showroom-link" href="https://editionsstandard.com/book-appointment" target="_blank" rel="noopener noreferrer">'+esc(t('ux_showroom_booking'))+'</a></div>'; return; }
   wrap.innerHTML = `
     <h3 style="font-family:'Plex Mono','Space Mono',monospace;font-size:13px;font-weight:600;color:var(--white);letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px">${t('my_appts_title')}</h3>
     <div style="margin-bottom:28px">${data.map(a => `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:0;margin-bottom:8px;font-family:'Plex Mono','Space Mono',monospace;font-size:13px">
+      <div class="v45-appointment-row">
         <div>
           <strong style="color:var(--white)">${esc(a.brand_name)}</strong>
           <span style="color:var(--soft)"> — ${esc(a.slot_date)} ${esc(a.slot_time)}</span>
-          ${a.video_link ? `<br><a href="${esc(a.video_link)}" target="_blank" rel="noopener" style="color:var(--accent)">${t('my_appts_video')} →</a>` : ''}
+          ${/^https?:\/\//i.test(String(a.video_link||'')) ? `<br><a href="${esc(a.video_link)}" target="_blank" rel="noopener" style="color:var(--accent)">${t('my_appts_video')} →</a>` : ''}
         </div>
         <button class="btn-secondary" style="font-size:12px;padding:6px 14px;white-space:nowrap" onclick="cancelMyAppointment('${a.id}')">${t('my_appts_cancel')}</button>
       </div>`).join('')}</div>`;
@@ -4062,7 +4079,9 @@ async function toggleOrderLines(orderId) {
   if (el.dataset.loaded) { el.style.display = 'block'; btn.textContent = t('orders_hide'); return; }
   el.innerHTML = `<span style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--muted)">${t('orders_loading')}</span>`;
   el.style.display = 'block';
-  const lines = await fetch('/api/portal/orders/' + orderId + '/lines').then(r => r.json());
+  let lines;
+  try { const r = await fetch('/api/portal/orders/' + encodeURIComponent(orderId) + '/lines'); if(!r.ok) throw Error('lines_unavailable'); lines=await r.json(); if(!Array.isArray(lines))throw Error('lines_invalid'); }
+  catch(e){el.textContent=t('orders_load_err');btn.textContent=t('orders_retry');el.style.display='none';return;}
   el.dataset.loaded = '1';
   if (!lines.length) { el.innerHTML = `<span style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--muted)">${t('orders_no_items')}</span>`; btn.textContent = t('orders_hide'); return; }
   el.innerHTML = lines.map(l => `
