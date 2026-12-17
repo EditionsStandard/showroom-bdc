@@ -79,7 +79,7 @@ jobs:
           TEST_PG_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
           SCREENSHOT_DIR: browser-artifacts
         run: |
-          for suite in buyer-engagement cart-portal cart-engagement brand-interest engagement-reviews crm-checks template-signoffs outbox provider-events retention commercial-kpi email-actions buyer-feedback; do
+          for suite in buyer-engagement cart-portal cart-engagement brand-interest engagement-reviews crm-checks template-signoffs outbox provider-events retention commercial-kpi email-actions buyer-feedback agent-v45; do
             node "scripts/${suite}-smoke.cjs"
           done
       - uses: actions/upload-artifact@v4
@@ -126,7 +126,7 @@ jobs:
           SCREENSHOT_DIR: webkit-artifacts
         run: |
           set -e
-          for suite in cart-portal email-actions buyer-feedback; do
+          for suite in cart-portal email-actions buyer-feedback agent-v45; do
             node "scripts/${suite}-smoke.cjs"
           done
       - uses: actions/upload-artifact@v4
@@ -180,7 +180,7 @@ jobs:
           SCREENSHOT_DIR: desktop-artifacts
         run: |
           set -e
-          for suite in cart-portal email-actions buyer-feedback; do
+          for suite in cart-portal email-actions buyer-feedback agent-v45; do
             node "scripts/${suite}-smoke.cjs"
           done
       - uses: actions/upload-artifact@v4
