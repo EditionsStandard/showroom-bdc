@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon-editions-standard.ico" type="image/x-icon" sizes="any">
 <link rel="apple-touch-icon" sizes="192x192" href="/editions-standard-icon-192.png">
   <link rel="manifest" href="/agent-manifest.json">
-  <meta name="theme-color" content="#CCEB3C">
+  <meta name="theme-color" content="#33251F">
   <link rel="stylesheet" href="/fonts/brand.css">
   <title>Espace Agent — Editions Standard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,18 +101,19 @@
     }
   </style>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/agent-v45.css?v=20261217-1">
 </head>
 <body>
 
 <!-- LOGIN -->
 <div id="screen-login">
   <div class="logo-area">
-    <img src="/logo.svg" alt="Editions Standard">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
     <div class="kicker">B2B Showroom</div>
     <h1>Espace Agent</h1>
   </div>
-  <div class="field"><label>Email</label><input type="email" id="login-email" autocomplete="email" autocapitalize="none" autofocus></div>
-  <div class="field"><label>Mot de passe</label><input type="password" id="login-pw" autocomplete="current-password"></div>
+  <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" autocomplete="email" autocapitalize="none" autofocus></div>
+  <div class="field"><label for="login-pw">Mot de passe</label><input type="password" id="login-pw" autocomplete="current-password"></div>
   <div id="login-err" class="err" style="display:none"></div>
   <button class="btn" id="login-btn" onclick="doLogin()">Connexion</button>
   <div style="text-align:center;margin-top:22px">
@@ -123,25 +124,30 @@
 <!-- MFA -->
 <div id="screen-mfa" style="display:none">
   <div class="logo-area">
-    <img src="/logo.svg" alt="Editions Standard">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
     <div class="kicker">B2B Showroom</div>
     <h1>Code de vérification</h1>
   </div>
-  <div class="field"><label>Code à 6 chiffres (ou code de secours)</label><input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" autofocus></div>
+  <div class="field"><label for="mfa-code">Code à 6 chiffres (ou code de secours)</label><input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" autofocus></div>
   <div id="mfa-err" class="err" style="display:none"></div>
   <button class="btn" id="mfa-btn" onclick="doMfaVerify()">Valider</button>
 </div>
 
 <!-- BRANDS -->
 <div id="screen-brands" style="display:none">
-  <div class="header">
-    <div>
-      <div class="brand-mark">Espace Agent</div>
-      <div class="agent-name" id="agent-name"></div>
-    </div>
-    <button class="logout-link" onclick="doLogout()">Déconnexion</button>
-  </div>
-  <div class="section-label">Choisir une marque</div>
+  <header class="header">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
+    <div class="agent-header-actions"><a class="workspace-link" href="/admin">Gestion commerciale</a><button type="button" class="logout-link" onclick="doLogout()">Déconnexion</button></div>
+  </header>
+  <div class="agent-intro"><div class="section-label">SALES WORKSPACE</div><h1>Espace Agent</h1><p class="agent-name" id="agent-name"></p></div>
+  <section id="agent-overview" hidden>
+    <div class="agent-section-head"><h2>Vue d’ensemble</h2><button class="workspace-link" type="button" onclick="refreshAgentWorkspace()">Actualiser</button></div>
+    <div id="agent-kpis" class="agent-kpis" aria-live="polite"></div>
+    <div class="agent-section-head"><h2>Priorités commerciales</h2><a class="workspace-link" href="/admin">Ouvrir la gestion</a></div>
+    <div id="agent-priorities" class="agent-priorities" aria-live="polite"></div>
+    <p class="agent-scope-note">Données limitées aux marques et territoires autorisés. Les indicateurs ne représentent pas uniquement la saison en cours.</p>
+  </section>
+  <div class="agent-section-head"><h2>Marques accessibles</h2></div>
   <div id="brands-list"></div>
 </div>
 
@@ -149,7 +155,7 @@
 (function() {
   const _savedTheme = localStorage.getItem('es-theme') || localStorage.getItem('portal_theme_override');
   const h = new Date().getHours();
-  document.documentElement.setAttribute('data-theme', _savedTheme || ((h >= 7 && h < 20) ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', ['light','dark'].includes(_savedTheme) ? _savedTheme : ((h >= 7 && h < 20) ? 'light' : 'dark'));
 })();
 
 function esc(s) {
@@ -228,23 +234,28 @@ async function doMfaVerify() {
   }
 }
 
-let _staffPingStarted = false;
+let _staffPingStarted = false, _staffPingTimer = null, agentWorkspaceVersion=0, agentWorkspaceRole=null;
 function startStaffPing() {
   if (_staffPingStarted) return;
   _staffPingStarted = true;
   // Heartbeat — signale la présence de cet agent dans l'admin (Comptes → présence).
   const ping = () => fetch('/api/staff/ping', { method: 'POST' }).catch(() => {});
   ping();
-  setInterval(ping, 30000);
+  _staffPingTimer = setInterval(ping, 30000);
 }
 
 function showBrands(data) {
   startStaffPing();
+  document.body.classList.add('agent-authenticated');
+  agentWorkspaceRole=data.role;
+  document.getElementById('agent-overview').hidden=data.role!=='agent';
+  if(data.role==='agent')refreshAgentWorkspace();
+  else {agentWorkspaceVersion++;document.getElementById('agent-kpis').replaceChildren();document.getElementById('agent-priorities').replaceChildren();}
   document.getElementById('screen-login').style.display = 'none';
   document.getElementById('screen-brands').style.display = 'block';
   document.getElementById('agent-name').textContent = data.name || data.email || '';
   const list = document.getElementById('brands-list');
-  if (!data.brands || !data.brands.length) {
+  if (!Array.isArray(data.brands) || !data.brands.length) {
     list.innerHTML = '<div class="empty">Aucune marque assignée.<br>Contactez l\'administrateur.</div>';
     return;
   }
@@ -252,7 +263,7 @@ function showBrands(data) {
     const logo = (b.logo || b.logo_url)
       ? `<img class="brand-logo" src="${esc(b.logo||b.logo_url)}" alt="">`
       : `<div class="brand-logo-ph">◈</div>`;
-    return `<a class="brand-row" href="/commande/${esc(b.id)}">
+    return `<a class="brand-row" href="/commande/${encodeURIComponent(b.id)}">
       ${logo}
       <div style="flex:1;min-width:0">
         <div class="brand-name">${esc(b.name)}</div>
@@ -263,6 +274,22 @@ function showBrands(data) {
   }).join('');
 }
 
+async function refreshAgentWorkspace() {
+  if(agentWorkspaceRole!=='agent')return;
+  const version=++agentWorkspaceVersion;
+  const kpis=document.getElementById('agent-kpis'), priorities=document.getElementById('agent-priorities');
+  const status=(el,msg)=>{el.replaceChildren();const p=document.createElement('p');p.className='agent-state';p.textContent=msg;el.append(p);};
+  status(kpis,'Chargement…');status(priorities,'Chargement…');
+  const request=async(url)=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('unavailable');const data=await r.json();if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid');return data;};
+  const cell=(label,value,detail)=>{const el=document.createElement('div');el.className='agent-kpi';const name=document.createElement('span');name.textContent=label;const number=document.createElement('strong');number.textContent=value;const note=document.createElement('small');note.textContent=detail;el.append(name,number,note);return el;};
+  const numeric=(v)=>v!==null&&v!==''&&Number.isFinite(Number(v));
+  const integer=(v)=>numeric(v)?new Intl.NumberFormat('fr-FR').format(Number(v)):'—';
+  const eur=(v)=>numeric(v)?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(v)):'—';
+  await Promise.allSettled([
+    request('/api/stats').then(d=>{if(version!==agentWorkspaceVersion)return;if(!['orders_count','buyers_count','validated_orders_total','pending_validation_total'].every(k=>numeric(d[k])))throw Error('invalid');kpis.replaceChildren(cell('Commandes actives',integer(d.orders_count),'Périmètre autorisé'),cell('Acheteurs',integer(d.buyers_count),'Avec commandes actives'),cell('Commandes validées',eur(d.validated_orders_total),'Montant wholesale'),cell('À valider',eur(d.pending_validation_total),'Montant wholesale'));}).catch(()=>{if(version===agentWorkspaceVersion)status(kpis,'Indicateurs indisponibles. Actualisez pour réessayer.');}),
+    request('/api/admin/dashboard/priorities').then(d=>{if(version!==agentWorkspaceVersion)return;const sections=[['Rendez-vous aujourd’hui',d.todayAppointments],['Sélections expirant sous 48 h',d.expiringSelections],['Commandes sans signature agent',d.unsignedOrders],['Relances à examiner',d.pendingReminders]];if(!sections.every(([,rows])=>Array.isArray(rows)))throw Error('invalid');priorities.replaceChildren(...sections.map(([label,rows])=>{const el=cell(label,integer(rows.length),rows.length>=20?'20 ou plus (liste limitée)':'Éléments retournés');el.classList.add('agent-priority');return el;}));}).catch(()=>{if(version===agentWorkspaceVersion)status(priorities,'Priorités indisponibles. Actualisez pour réessayer.');})
+  ]);
+}
 async function checkSession() {
   try {
     const r = await fetch('/api/agent/me');
@@ -271,6 +298,10 @@ async function checkSession() {
 }
 
 async function doLogout() {
+  agentWorkspaceVersion++;agentWorkspaceRole=null;
+  clearInterval(_staffPingTimer);_staffPingStarted=false;
+  document.getElementById('agent-kpis').replaceChildren();document.getElementById('agent-priorities').replaceChildren();document.getElementById('brands-list').replaceChildren();document.getElementById('agent-name').textContent='';
+  document.body.classList.remove('agent-authenticated');
   await fetch('/api/agent/logout', { method: 'POST' }).catch(() => {});
   // Tablette de vente partagée entre agents — purge le Cache Storage du SW en
   // plus de l'exclusion réseau-only (défense en profondeur si un ancien SW
