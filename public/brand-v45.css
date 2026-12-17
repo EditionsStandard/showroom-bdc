@@ -1,0 +1,27 @@
+/* Collection Workspace: only designer role, no change to agency selectors. */
+body.role-designer #dashboard>:not(#brand-v45-dashboard){display:none!important}
+#brand-v45-dashboard{min-width:0}
+#brand-v45-dashboard .brand-v45-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:6px 0 24px;flex-wrap:wrap}
+#brand-v45-dashboard .brand-v45-kicker{font-family:'Plex Mono',monospace;font-size:10px;letter-spacing:.12em;color:var(--muted);margin:0 0 12px}
+#brand-v45-dashboard h1{margin:0 0 8px;line-height:1.15}
+#brand-v45-dashboard .brand-v45-note{color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#brand-v45-dashboard .brand-v45-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+#brand-v45-dashboard .brand-v45-metric{background:var(--dark);padding:18px;border-radius:16px;border:1px solid var(--v45-admin-sep);min-width:0}
+#brand-v45-dashboard .brand-v45-metric span{font-size:12px;color:var(--muted);display:block;line-height:1.4}
+#brand-v45-dashboard .brand-v45-metric strong{display:block;color:var(--ink);font-size:clamp(22px,2.4vw,34px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:8px}
+#brand-v45-dashboard .brand-v45-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+#brand-v45-dashboard .brand-v45-grid>*{min-width:0;margin:0}
+#brand-v45-dashboard .brand-v45-section{margin:20px 0}
+#brand-v45-dashboard .brand-v45-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#brand-v45-dashboard .brand-v45-actions a{text-decoration:none}
+#brand-v45-dashboard .brand-v45-cover{width:100%;height:220px;object-fit:cover;border-radius:12px;margin:0 0 16px}
+#brand-v45-dashboard .brand-v45-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--v45-admin-sep);font-size:13px;line-height:1.5}
+#brand-v45-dashboard .brand-v45-row:last-child{border:0}
+#brand-v45-dashboard .brand-v45-row>div{min-width:0;overflow-wrap:anywhere}
+#brand-v45-dashboard .brand-v45-row small{display:block;font-size:12px;color:var(--muted)}
+#brand-v45-dashboard .brand-v45-row strong{font-weight:600}
+#brand-v45-dashboard .brand-v45-row-value{max-width:48%;text-align:right;overflow-wrap:anywhere}
+#brand-v45-dashboard .brand-v45-error{padding:14px;background:var(--mid);border-radius:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
+#brand-v45-dashboard .brand-v45-error button{margin-top:8px}
+@media(max-width:900px){#brand-v45-dashboard .brand-v45-grid{grid-template-columns:minmax(0,1fr)}#brand-v45-dashboard .brand-v45-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#brand-v45-dashboard .brand-v45-metric{padding:12px}#brand-v45-dashboard .brand-v45-metrics{gap:8px}#brand-v45-dashboard .brand-v45-cover{height:170px}}

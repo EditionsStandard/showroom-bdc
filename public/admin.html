@@ -667,12 +667,14 @@
 })();
 </script>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/admin-v45.css?v=20261217-1">
+<link rel="stylesheet" href="/brand-v45.css?v=20261217-1">
 </head>
 <body>
 
 <div class="sidebar">
   <div class="sidebar-logo">
-    <img src="/logo.svg" alt="Editions Standard" style="width:64px;height:64px;border-radius:0;display:block">
+    <span class="v45-admin-wordmark" role="img" aria-label="Éditions Standard"></span>
   </div>
   <nav>
     <a class="active" data-section="dashboard"><span class="icon">🏠</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> <span data-t="nav_dashboard">Tableau de bord</span></a>
@@ -700,8 +702,9 @@
 
 <div class="main">
   <div class="topbar">
-    <div style="display:flex;gap:8px;align-items:center;flex:1;max-width:360px;position:relative">
-      <input id="global-search-input" type="text" data-tp="global_search_placeholder" placeholder="🔍 Rechercher commandes, acheteurs…" oninput="globalSearch(this.value)"
+    <span class="v45-admin-wordmark v45-mobile-wordmark" role="img" aria-label="Éditions Standard"></span>
+    <div class="v45-admin-search" style="display:flex;gap:8px;align-items:center;flex:1;max-width:360px;position:relative">
+      <input id="global-search-input" type="text" aria-label="Rechercher / Search" data-tp="global_search_placeholder" placeholder="🔍 Rechercher commandes, acheteurs…" oninput="globalSearch(this.value)"
         style="width:100%;padding:7px 2px;border-radius:0;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-size:16px;font-family:inherit;outline:none">
       <div id="global-search-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--input-bg);border:1px solid #333;border-radius: 0;z-index:999;max-height:320px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
     </div>
@@ -709,7 +712,7 @@
       <button id="theme-toggle-mob" onclick="toggleTheme()" style="background:none;border:none;border-radius:0;padding:6px 10px;font-size:11px;color:#aaa;cursor:pointer;min-height:36px;min-width:36px">☀️</button>
       <button id="lang-toggle-mob" onclick="toggleLang()" style="background:none;border:none;border-radius:0;padding:6px 10px;font-size:11px;color:var(--accent);cursor:pointer;min-height:36px;min-width:36px">EN</button>
     </div>
-    <a href="/portal" target="_blank" data-tt="dash_view_portal_title" title="Voir le portail acheteur" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius: 0;border:none;background:none;color:#888;font-size:11px;text-decoration:none;cursor:pointer;font-family:inherit" onmouseover="this.style.borderColor='#CCEB3C';this.style.color='#CCEB3C'" onmouseout="this.style.borderColor='#333';this.style.color='#888'">
+    <a href="/portal" target="_blank" rel="noopener noreferrer" data-tt="dash_view_portal_title" title="Voir le portail acheteur" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius: 0;border:none;background:none;color:#888;font-size:11px;text-decoration:none;cursor:pointer;font-family:inherit" onmouseover="this.style.borderColor='#CCEB3C';this.style.color='#CCEB3C'" onmouseout="this.style.borderColor='#333';this.style.color='#888'">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       <span data-t="dash_portal_link">Portail</span>
     </a>
@@ -740,6 +743,7 @@
       <div id="online-buyers-list"><p style="font-size:12px;color:#555" data-t="loading_label">Chargement…</p></div>
     </div>
 
+    <h3 class="v45-section-label" data-t="v45_commercial_summary">Synthèse commerciale</h3>
     <div id="dashboard-stats-status" role="status" aria-live="polite" style="font-size:12px;margin-bottom:8px"></div>
     <div class="stats">
       <div class="stat" style="--stat-color:#CCEB3C;--stat-bg:#1e2a0a">
@@ -2645,6 +2649,7 @@ const TRANSLATIONS = {
     logout: '⏻ Déconnexion',
     // Section headings
     h1_dashboard: 'Tableau de bord', h1_brands: 'Marques & Collections',
+    v45_commercial_summary: 'Synthèse commerciale',
     dash_kicker: 'Vue d\'ensemble de votre showroom en temps réel',
     h1_orders: 'Commandes', h1_settings: 'Paramètres', h1_staff: 'Comptes', h1_buyers: 'Acheteurs',
     // Stats
@@ -2865,6 +2870,7 @@ const TRANSLATIONS = {
     logout: '⏻ Log out',
     // Section headings
     h1_dashboard: 'Dashboard', h1_brands: 'Brands & Collections',
+    v45_commercial_summary: 'Commercial overview',
     dash_kicker: 'A real-time overview of your showroom',
     h1_orders: 'Orders', h1_settings: 'Settings', h1_staff: 'Accounts', h1_buyers: 'Buyers',
     // Stats
@@ -3196,6 +3202,8 @@ let currentBrandRetailMargin = null;
 // navigateur pour que "retour" repasse par les sections précédentes au lieu
 // de quitter directement l'admin.
 function activateSection(name, fromPop) {
+  if (!currentUserRole) return;
+  if (currentUserRole === 'designer' && !['dashboard','brands','orders','agenda','mfa'].includes(name)) return;
   const link = document.querySelector(`nav a[data-section="${name}"]`);
   const target = document.getElementById(name);
   if (!link || !target || link.style.display === 'none') return;
@@ -3253,7 +3261,16 @@ let currentUserRole = null;
 let currentUserBrandId = null;
 let currentUserEmail = null;
 async function initUserRole() {
-  const me = await fetch('/api/me').then(r => r.json());
+  let me;
+  try {
+    const response=await fetch('/api/me',{cache:'no-store'});
+    if(!response.ok)throw Error('session');
+    me=await response.json();
+    if(!['owner','agent','designer'].includes(me.role))throw Error('role');
+  } catch(e) {
+    document.getElementById('dashboard').textContent=currentLang==='en'?'Session unavailable. Please reconnect.':'Session indisponible. Reconnectez-vous.';
+    return;
+  }
   currentUserRole = me.role;
   currentUserEmail = me.email || null;
   if (me.role === 'owner') {
@@ -3274,7 +3291,6 @@ async function initUserRole() {
     document.body.classList.add('role-agent');
     document.getElementById('global-search-input').closest('div').style.display='none';
     document.getElementById('btn-push-notif').style.display='none';
-    loadDashboard();
     document.getElementById('nav-stats').style.display='none';
     document.getElementById('nav-sales-report').style.display='none';
   }
@@ -3288,8 +3304,22 @@ async function initUserRole() {
     // L'onglet Agenda devient "Mes RDV" (scopé à sa marque)
     const agendaLabel = document.querySelector('nav a[data-section="agenda"] span');
     if (agendaLabel) agendaLabel.textContent = currentLang === 'en' ? 'My appointments' : 'Mes RDV';
-    // Dashboard et Agenda restent visibles mais sont rendus en version scopée (voir loadDashboard / loadAgenda)
-    loadDashboard(); // re-render en version designer (l'appel initial a tourné avant que le rôle soit connu)
+    // Keep existing role restrictions; do not expose agency operations.
+    document.querySelectorAll('nav a[data-section]').forEach(a=>{if(!['dashboard','brands','orders','agenda','mfa'].includes(a.dataset.section))a.style.display='none';});
+    document.getElementById('global-search-input').closest('div').style.display='none';
+    document.getElementById('btn-push-notif').style.display='none';
+  }
+  loadDashboard();
+  if(me.role!=='designer') {
+    initOrderPush();
+    if(me.role==='owner')fetch('/api/access-requests').then(r=>r.json()).then(data=>{
+      if(!Array.isArray(data))return;const pending=data.filter(x=>x.status==='pending').length;
+      const badge=document.getElementById('access-requests-badge');if(badge&&pending){badge.textContent=pending;badge.style.display='';}
+    }).catch(()=>{});
+    fetch('/api/admin/pending-reminders').then(r=>r.json()).then(data=>{
+      if(!Array.isArray(data))return;const pending=data.filter(x=>x.status==='pending').length;
+      const badge=document.getElementById('pending-reminders-badge');if(badge&&pending){badge.textContent=pending;badge.style.display='';}
+    }).catch(()=>{});
   }
   // Badge "MFA non activée" dans la nav, visible dès l'arrivée (pas besoin de cliquer l'onglet)
   fetch('/api/staff/mfa/status').then(r => r.json()).then(st => {
@@ -4472,6 +4502,7 @@ async function loadDashboardStats() {
 
 // Dashboard
 async function loadDashboard() {
+  if (!currentUserRole) return;
   if (currentUserRole === 'designer') return loadDesignerDashboard();
   if (currentUserRole === 'agent') return loadAgentDashboard();
   loadShareRequests();
@@ -4852,66 +4883,8 @@ async function loadBuyerStats() {
 
 // Dashboard scopé pour le designer (sa marque uniquement)
 async function loadDesignerDashboard() {
-  const dash = document.getElementById('dashboard');
-  const en = currentLang === 'en';
-  const arr = p => p.then(r => r.json()).then(d => Array.isArray(d) ? d : []).catch(() => []);
-  const arrOrders2 = p => p.then(r => r.json()).then(d => parseOrdersResponse(d).rows).catch(() => []);
-  const [products, orders, appts] = await Promise.all([
-    arr(fetch(`/api/brands/${currentUserBrandId}/products`)),
-    arrOrders2(fetch('/api/orders')),
-    arr(fetch(`/api/brands/${currentUserBrandId}/appointments`))
-  ]);
-  const activeProducts = products.filter(p => p.active != 0).length;
-  const liveOrders = orders.filter(o => o.status !== 'archived');
-  const ca = liveOrders.reduce((s, o) => s + (parseFloat(o.total) || 0), 0);
-  const pending = orders.filter(o => o.status === 'confirmed').length;
-  const now = new Date();
-  const upcoming = appts
-    .filter(a => new Date(a.slot_date + 'T' + (a.slot_time || '00:00')) >= now)
-    .sort((a, b) => new Date(a.slot_date + 'T' + a.slot_time) - new Date(b.slot_date + 'T' + b.slot_time))
-    .slice(0, 5);
-  const loc = en ? 'en-GB' : 'fr-FR';
-  const stat = (color, bg, num, label) => `<div class="stat" style="--stat-color:${color};--stat-bg:${bg}"><div class="num">${num}</div><div class="label">${label}</div></div>`;
-  dash.innerHTML = `
-    <h1>${en ? 'My dashboard' : 'Mon tableau de bord'}</h1>
-    <div class="stats">
-      ${stat('#CCEB3C','#1e2a0a', activeProducts, en ? 'Active products' : 'Produits actifs')}
-      ${stat('#60a5fa','#0a1628', orders.length, en ? 'Orders' : 'Commandes')}
-      ${stat('#a78bfa','#160a28', ca.toFixed(0) + ' €', en ? 'Revenue (HT)' : 'CA HT')}
-      ${stat('#34d399','#062016', pending, en ? 'To process' : 'À traiter')}
-    </div>
-    <div class="card" style="background:linear-gradient(135deg,#111 60%,#1a2200 100%);border-color:#2a3a00">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-        <span style="font-size:18px">📨</span>
-        <h3 style="margin:0;font-size:14px;color:var(--accent,#CCEB3C)">${en ? 'Share your page' : 'Diffusion de votre fiche'}</h3>
-      </div>
-      <p style="font-size:12px;color:#888;margin-bottom:12px">${en ? 'Distribution is handled by the agency. Request a share link and the agency will prepare it for you.' : "La diffusion est gérée par l'agence. Demandez un lien de partage : l'agence le préparera pour vous."}</p>
-      <button class="btn btn-primary btn-sm" onclick="requestShareLink()">${en ? '📨 Request a share link' : '📨 Demander un lien de partage'}</button>
-    </div>
-    <div class="card">
-      <h3>${en ? 'Upcoming appointments' : 'Prochains rendez-vous'}</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>${en?'Date':'Date'}</th><th>${en?'Time':'Heure'}</th><th>${en?'Client':'Client'}</th><th>Email</th></tr></thead>
-        <tbody>${upcoming.length ? upcoming.map(a => `<tr>
-          <td>${new Date(a.slot_date).toLocaleDateString(loc, {weekday:'short',day:'2-digit',month:'short'})}</td>
-          <td><strong>${esc(a.slot_time||'')}</strong></td>
-          <td>${esc(a.client_name||'')}</td>
-          <td style="font-size:12px"><a href="mailto:${esc(a.client_email||'')}" style="color:#CCEB3C">${esc(a.client_email||'')}</a></td>
-        </tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:#555;padding:20px">${en?'No upcoming appointment':'Aucun rendez-vous à venir'}</td></tr>`}</tbody>
-      </table></div>
-    </div>
-    <div class="card">
-      <h3>${en ? 'Recent orders' : 'Dernières commandes'}</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Date</th><th>${en?'Client':'Client'}</th><th>${en?'Total':'Total'}</th><th></th></tr></thead>
-        <tbody>${liveOrders.slice(0,10).map(o => `<tr>
-          <td>${new Date(o.created_at).toLocaleDateString(loc)}</td>
-          <td><strong>${esc(o.client_name||'')}</strong></td>
-          <td><strong>${(parseFloat(o.total)||0).toFixed(2)} €</strong></td>
-          <td><a href="/api/orders/${o.id}/pdf" target="_blank" class="btn btn-secondary btn-sm">PDF</a></td>
-        </tr>`).join('') || `<tr><td colspan="4" style="text-align:center;color:#555;padding:20px">${en?'No order yet':'Aucune commande'}</td></tr>`}</tbody>
-      </table></div>
-    </div>`;
+  if(currentUserRole!=='designer')return;
+  return window.BrandV45?.load(currentUserBrandId,currentLang);
 }
 
 // ── Demandes de lien de partage ──────────────────────────────────────
@@ -9017,22 +8990,8 @@ document.addEventListener('click', resetSessionTimer);
 document.addEventListener('keypress', resetSessionTimer);
 resetSessionTimer();
 
-// Init
-loadDashboard();
+// Role-aware initialization is performed by initUserRole after session verification.
 applyLang();
-initOrderPush();
-// Badge demandes d'accès en attente
-fetch('/api/access-requests').then(r => r.json()).then(data => {
-  const pending = data.filter(x => x.status === 'pending').length;
-  const badge = document.getElementById('access-requests-badge');
-  if (badge && pending) { badge.textContent = pending; badge.style.display = ''; }
-}).catch(() => {});
-// Badge relances en attente de validation
-fetch('/api/admin/pending-reminders').then(r => r.json()).then(data => {
-  const pending = data.filter(x => x.status === 'pending').length;
-  const badge = document.getElementById('pending-reminders-badge');
-  if (badge && pending) { badge.textContent = pending; badge.style.display = ''; }
-}).catch(() => {});
 
 // Close modals on overlay click
 document.querySelectorAll('.modal-overlay').forEach(o => {
@@ -9125,5 +9084,6 @@ document.addEventListener('click',async event=>{
 <script src="/buyer-engagement-outbox.js?v=20261104-provider"></script>
 <script src="/buyer-engagement-provider.js?v=20261104-1"></script>
 <script src="/buyer-engagement-workspace.js?v=20261104-4"></script>
+<script src="/brand-v45.js?v=20261217-1"></script>
 </body>
 </html>

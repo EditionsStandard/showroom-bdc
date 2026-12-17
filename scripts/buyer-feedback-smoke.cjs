@@ -13,7 +13,7 @@ const root=path.resolve(__dirname,'..');
       await page.addInitScript(lang=>localStorage.setItem('portal_lang',lang),lang);
       let pendingMode='http',ordersMode='ok',messageMode='ok',threadMode='ok';
       let pendingCount=0,ordersCount=0,postCount=0,holdNextOrder=false,heldOrder,holdNextPost=false,heldPost;
-      let orderNumber='INITIAL-ORDER',thread=[];const payloads=[];
+      let orderNumber='INITIAL-ORDER',thread=[],apptMode='conflict',apptPosts=0;const payloads=[];
       const order=number=>({id:'synthetic-order',order_number:number,brand_name:'Synthetic brand',status:'confirmed',created_at:'2026-11-01T12:00:00Z',total:'120.00'});
       const attachment={url:'https://res.cloudinary.com/test-only/example.pdf',name:'Synthetic <img src=x>.pdf',type:'application/pdf'};
       await page.route('**/*',require('./cart-protocol-fixture.cjs')(async route=>{
@@ -21,13 +21,16 @@ const root=path.resolve(__dirname,'..');
         const send=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
         if(url.pathname==='/portal')return route.fulfill({contentType:'text/html',body:fs.readFileSync(root+'/public/portal.html','utf8')});
         if(['/countries.js','/ordering-rules.js','/buyer-tools.js','/buyer-email-preferences.js','/buyer-cart-client.js','/buyer-cart-portal.js'].includes(url.pathname))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
-        if(['/es-brand-theme.css','/fonts/brand.css'].includes(url.pathname))return route.fulfill({contentType:'text/css',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
+        if(['/es-brand-theme.css','/buyer-v45.css','/fonts/brand.css'].includes(url.pathname))return route.fulfill({contentType:'text/css',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
         if(/^\/fonts\/ibm-plex-mono-[a-z0-9-]+\.woff2$/.test(url.pathname))return route.fulfill({contentType:'font/woff2',body:fs.readFileSync(root+'/public'+url.pathname)});
+        if(url.pathname==='/buyer-v45-wordmark.png')return route.fulfill({contentType:'image/png',body:fs.readFileSync(root+'/public/buyer-v45-wordmark.png')});
         if(url.pathname==='/logo.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(root+'/public/logo.svg','utf8')});
         if(url.pathname==='/api/portal/me')return send({id:'synthetic-buyer',email:'synthetic@example.test',name:'Synthetic buyer',company:'Synthetic shop',country:'FR'});
         if(url.pathname==='/api/portal/brands')return send([]);
         if(url.pathname==='/api/portal/brands/synthetic-navigation/products')return send({error:'Synthetic collection unavailable'},404);
         if(url.pathname==='/api/portal/cart')return send({});
+        if(url.pathname==='/api/portal/appointments'&&request.method()==='POST'){apptPosts++;if(apptMode==='network')return route.abort();if(apptMode==='conflict')return send({error:'Synthetic slot unavailable'},409);return send({ok:true,id:'synthetic-appt'});}
+        if(url.pathname==='/api/portal/appointments')return send([]);
         if(url.pathname==='/api/portal/pending-selections'){
           pendingCount++;
           if(pendingMode==='http')return send({error:'<img src=x onerror=alert(1)>'},503);
@@ -151,8 +154,10 @@ const root=path.resolve(__dirname,'..');
        else if(vw<=900){await page.locator('.user-btn').click();await page.locator('#dd-cart').click();}
        else await page.locator('#nav-cart').click();
       await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-cart')).display!=='none'&&getComputedStyle(document.getElementById('view-dashboard')).display==='none');
-      await page.evaluate(()=>showView('shortlist'));
-      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none');
+      // Repeated and rapid navigation must never leave a stale delayed hide.
+      await page.evaluate(()=>{showView('shortlist');showView('cart');showView('shortlist');});
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none'&&getComputedStyle(document.getElementById('view-cart')).display==='none');
+      assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.view-section')].filter(el=>getComputedStyle(el).display!=='none').map(el=>el.id).join(',')),'view-shortlist');
       await page.evaluate(()=>openBrand('synthetic-navigation'));
       assert.equal(await page.locator('#view-shortlist').isVisible(),false,'direct collection navigation must hide shortlist');
       assert.equal(await page.locator('#view-catalog').isVisible(),true);
@@ -170,6 +175,20 @@ const root=path.resolve(__dirname,'..');
         }
         await page.evaluate(prior=>prior===null?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',prior),prior);
       }
+      assert.equal(await page.locator('.v45-lead-actions a').getAttribute('href'),'https://editionsstandard.com/book-appointment');
+      await page.evaluate(()=>openApptModal('synthetic-navigation'));
+      await page.locator('#appt-notes').fill('Synthetic appointment note');
+      assert.equal(await page.locator('#appt-phone').getAttribute('readonly'),'');
+      await page.evaluate(()=>submitAppt());
+      assert.equal(await page.locator('#modal-appt').evaluate(el=>el.classList.contains('open')),true);
+      assert.match(await page.locator('#appt-feedback').innerText(),/Synthetic slot unavailable/);
+      assert.equal(await page.locator('#appt-notes').inputValue(),'Synthetic appointment note');
+      apptMode='network';await page.evaluate(()=>submitAppt());
+      assert.match(await page.locator('#appt-feedback').innerText(),lang==='fr'?/Vérifiez vos rendez-vous/:/Check your appointments/);
+      assert.equal(await page.locator('#appt-notes').inputValue(),'Synthetic appointment note');
+      apptMode='ok';await page.evaluate(()=>submitAppt());
+      assert.equal(await page.locator('#modal-appt').evaluate(el=>el.classList.contains('open')),false);
+      assert.equal(apptPosts,3);
       assert.deepEqual(errors,[]);
       console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${name} ${lang}`);
       await context.close();

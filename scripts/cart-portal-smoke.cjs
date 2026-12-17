@@ -42,10 +42,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    });
    await page.goto(server.baseUrl+'/portal');await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&document.getElementById('save-status-cart').classList.contains('saved'));
    const theme=await page.evaluate(()=>{const root=document.documentElement,prior=root.getAttribute('data-theme');const read=()=>getComputedStyle(root).getPropertyValue('--black').trim().toLowerCase();root.setAttribute('data-theme','dark');const dark=read();root.setAttribute('data-theme','light');const light=read();if(prior===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prior);return {dark,light};});
-   assert.deepEqual(theme,{dark:'#33251f',light:'#b8d3e7'});
+   assert.deepEqual(theme,{dark:'#33251f',light:'#f8f6f2'});
    const ratios=await page.evaluate(()=>{const root=document.documentElement,prior=root.getAttribute('data-theme');function luminance(hex){const rgb=hex.trim().replace('#','').match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];}const results=[];for(const mode of ['dark','light']){root.setAttribute('data-theme',mode);const css=getComputedStyle(root),read=k=>css.getPropertyValue(k);for(const [fg,bg,min] of [['--white','--black',4.5],['--muted','--mid',4.5],['--border','--mid',3]]){const a=luminance(read(fg)),b=luminance(read(bg));results.push({mode,fg,bg,min,ratio:(Math.max(a,b)+.05)/(Math.min(a,b)+.05)});}}if(prior===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prior);return results;});
    for(const item of ratios)assert.ok(item.ratio>=item.min,JSON.stringify(item));
-   await page.evaluate(async({brand,product})=>{await openBrand(brand);changeQty(product,'M',1,'Gold');openProductDrawer(product,true);},{brand,product});
+   await page.evaluate(async brand=>{await openBrand(brand);},brand);
+   await page.evaluate(()=>{activeCategories=new Set(['unmatched']);activeCollections=new Set(['unmatched']);document.getElementById('product-search').value='missing';document.getElementById('price-min').value='9999';document.getElementById('price-max').value='10000';document.getElementById('product-sort').value='price-desc';applyProductFilters();});
+   assert.match(await page.locator('#v45-product-count').innerText(),/^0 /);
+   await page.locator('.v45-filter-summary button').click();
+   assert.match(await page.locator('#v45-product-count').innerText(),/^1 /);
+   assert.deepEqual(await page.evaluate(()=>({category:[...activeCategories],collection:[...activeCollections],min:document.getElementById('price-min').value,max:document.getElementById('price-max').value,sort:document.getElementById('product-sort').value,search:document.getElementById('product-search').value})),{category:['__all__'],collection:['__all__'],min:'',max:'',sort:'ref',search:''});
+   if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`collection-v45-${name}-${lang}.png`)});}
+   await page.evaluate(product=>{changeQty(product,'M',1,'Gold');openProductDrawer(product,true);},product);
    assert.match(await page.locator('#drawer-price').innerText(),/×2\.60/);
    assert.equal(await page.locator('#drawer-qty-rows .qty-display').innerText(),'1');
    await page.locator('#drawer-color-variants .color-swatch-btn').nth(1).click();

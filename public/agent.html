@@ -10,7 +10,7 @@
   <link rel="icon" href="/favicon-editions-standard.ico" type="image/x-icon" sizes="any">
 <link rel="apple-touch-icon" sizes="192x192" href="/editions-standard-icon-192.png">
   <link rel="manifest" href="/agent-manifest.json">
-  <meta name="theme-color" content="#CCEB3C">
+  <meta name="theme-color" content="#33251F">
   <link rel="stylesheet" href="/fonts/brand.css">
   <title>Espace Agent — Editions Standard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -101,18 +101,20 @@
     }
   </style>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/agent-v45.css?v=20261217-1">
+<script src="/agent-v45.js?v=20261217-1" defer></script>
 </head>
 <body>
 
 <!-- LOGIN -->
 <div id="screen-login">
   <div class="logo-area">
-    <img src="/logo.svg" alt="Editions Standard">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
     <div class="kicker">B2B Showroom</div>
     <h1>Espace Agent</h1>
   </div>
-  <div class="field"><label>Email</label><input type="email" id="login-email" autocomplete="email" autocapitalize="none" autofocus></div>
-  <div class="field"><label>Mot de passe</label><input type="password" id="login-pw" autocomplete="current-password"></div>
+  <div class="field"><label for="login-email">Email</label><input type="email" id="login-email" autocomplete="email" autocapitalize="none" autofocus></div>
+  <div class="field"><label for="login-pw">Mot de passe</label><input type="password" id="login-pw" autocomplete="current-password"></div>
   <div id="login-err" class="err" style="display:none"></div>
   <button class="btn" id="login-btn" onclick="doLogin()">Connexion</button>
   <div style="text-align:center;margin-top:22px">
@@ -123,33 +125,42 @@
 <!-- MFA -->
 <div id="screen-mfa" style="display:none">
   <div class="logo-area">
-    <img src="/logo.svg" alt="Editions Standard">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
     <div class="kicker">B2B Showroom</div>
     <h1>Code de vérification</h1>
   </div>
-  <div class="field"><label>Code à 6 chiffres (ou code de secours)</label><input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" autofocus></div>
+  <div class="field"><label for="mfa-code">Code à 6 chiffres (ou code de secours)</label><input type="text" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" autofocus></div>
   <div id="mfa-err" class="err" style="display:none"></div>
   <button class="btn" id="mfa-btn" onclick="doMfaVerify()">Valider</button>
 </div>
 
 <!-- BRANDS -->
 <div id="screen-brands" style="display:none">
-  <div class="header">
-    <div>
-      <div class="brand-mark">Espace Agent</div>
-      <div class="agent-name" id="agent-name"></div>
-    </div>
-    <button class="logout-link" onclick="doLogout()">Déconnexion</button>
-  </div>
-  <div class="section-label">Choisir une marque</div>
-  <div id="brands-list"></div>
+  <aside class="agent-sidebar">
+    <span class="agent-wordmark" role="img" aria-label="Éditions Standard"></span>
+    <p class="agent-kicker">SALES WORKSPACE</p>
+    <div class="agent-name" id="agent-name"></div>
+    <nav id="agent-nav" aria-label="Navigation commerciale" hidden>
+      <button type="button" data-agent-view="overview" aria-current="page">Vue d’ensemble</button>
+      <button type="button" data-agent-view="orders">Commandes</button>
+      <button type="button" data-agent-view="buyers">Acheteurs</button>
+      <button type="button" data-agent-view="selections">Propositions</button>
+      <button type="button" data-agent-view="appointments">Rendez-vous</button>
+    </nav>
+    <div class="agent-sidebar-bottom"><button class="logout-link" onclick="doLogout()">Déconnexion</button></div>
+  </aside>
+  <main class="agent-main">
+    <header class="agent-head"><div><p class="agent-kicker">ÉDITIONS STANDARD / B2B</p><h1 id="agent-page-title">Espace Agent</h1><p id="agent-scope-note">Accédez aux marques qui vous sont assignées.</p></div><button type="button" class="agent-refresh" id="agent-refresh" hidden>Actualiser</button></header>
+    <div id="agent-workspace" aria-live="polite" hidden></div>
+    <section id="agent-brands-section"><h2>Marques assignées</h2><p class="agent-note">Saisir une commande dans le catalogue d’une marque.</p><div id="brands-list"></div></section>
+  </main>
 </div>
 
 <script>
 (function() {
   const _savedTheme = localStorage.getItem('es-theme') || localStorage.getItem('portal_theme_override');
   const h = new Date().getHours();
-  document.documentElement.setAttribute('data-theme', _savedTheme || ((h >= 7 && h < 20) ? 'light' : 'dark'));
+  document.documentElement.setAttribute('data-theme', ['light','dark'].includes(_savedTheme) ? _savedTheme : ((h >= 7 && h < 20) ? 'light' : 'dark'));
 })();
 
 function esc(s) {
@@ -228,23 +239,24 @@ async function doMfaVerify() {
   }
 }
 
-let _staffPingStarted = false;
+let _staffPingTimer = null;
 function startStaffPing() {
-  if (_staffPingStarted) return;
-  _staffPingStarted = true;
-  // Heartbeat — signale la présence de cet agent dans l'admin (Comptes → présence).
+  if (_staffPingTimer) return;
   const ping = () => fetch('/api/staff/ping', { method: 'POST' }).catch(() => {});
   ping();
-  setInterval(ping, 30000);
+  _staffPingTimer = setInterval(ping, 30000);
 }
+function stopStaffPing(){if(_staffPingTimer)clearInterval(_staffPingTimer);_staffPingTimer=null;}
 
 function showBrands(data) {
   startStaffPing();
   document.getElementById('screen-login').style.display = 'none';
-  document.getElementById('screen-brands').style.display = 'block';
+  document.getElementById('screen-brands').style.display = 'grid';
+  document.body.classList.add('agent-connected');
   document.getElementById('agent-name').textContent = data.name || data.email || '';
+  window.AgentV45?.start(data);
   const list = document.getElementById('brands-list');
-  if (!data.brands || !data.brands.length) {
+  if (!Array.isArray(data.brands) || !data.brands.length) {
     list.innerHTML = '<div class="empty">Aucune marque assignée.<br>Contactez l\'administrateur.</div>';
     return;
   }
@@ -252,7 +264,7 @@ function showBrands(data) {
     const logo = (b.logo || b.logo_url)
       ? `<img class="brand-logo" src="${esc(b.logo||b.logo_url)}" alt="">`
       : `<div class="brand-logo-ph">◈</div>`;
-    return `<a class="brand-row" href="/commande/${esc(b.id)}">
+    return `<a class="brand-row" href="/commande/${encodeURIComponent(b.id)}">
       ${logo}
       <div style="flex:1;min-width:0">
         <div class="brand-name">${esc(b.name)}</div>
@@ -271,6 +283,12 @@ async function checkSession() {
 }
 
 async function doLogout() {
+  window.AgentV45?.clear();
+  stopStaffPing();
+  document.body.classList.remove('agent-connected');
+  document.getElementById('brands-list').textContent='';
+  document.getElementById('agent-name').textContent='';
+  document.getElementById('screen-brands').style.display='none';
   await fetch('/api/agent/logout', { method: 'POST' }).catch(() => {});
   // Tablette de vente partagée entre agents — purge le Cache Storage du SW en
   // plus de l'exclusion réseau-only (défense en profondeur si un ancien SW

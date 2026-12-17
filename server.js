@@ -3318,7 +3318,8 @@ app.get('/api/orders', requireRole('owner','agent','designer'), async (req, res)
     ) sub
   `, params).catch(() => ({ rows: [{ count: r.rows.length }] }));
 
-  res.json({ rows: r.rows, total: parseInt(countR.rows[0]?.count || r.rows.length) });
+  const visibleRows = req.userRole === 'designer' ? r.rows.map(({admin_notes,...order})=>order) : r.rows;
+  res.json({ rows: visibleRows, total: parseInt(countR.rows[0]?.count || r.rows.length) });
 });
 
 app.get('/api/agent-selections', requireRole('owner','agent','designer'), async (req, res) => {
@@ -4025,7 +4026,10 @@ app.get('/api/orders/:id', requireRole('owner','agent','designer'), async (req, 
   const lRes = await pool.query(`
     SELECT ol.*, p.reference, p.color as product_color FROM order_lines ol JOIN products p ON ol.product_id=p.id WHERE ol.order_id=$1
   `, [req.params.id]);
-  res.json({ order: oRes.rows[0], lines: lRes.rows });
+  const order = oRes.rows[0];
+  // Internal agency notes must not be sent to a brand account, even if hidden in the UI.
+  if(req.userRole==='designer')delete order.admin_notes;
+  res.json({ order, lines: lRes.rows });
 });
 
 // ── Agenda global ────────────────────────────────────────────────────
