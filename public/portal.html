@@ -20,7 +20,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" defer></script>
 <style>
   :root {
-    --black:#0a0a0a; --dark:#111; --mid:#1c1c1c; --border:#252525; --muted:#777; --soft:#bbb; --white:#f5f4f0; --accent:#CCEB3C;
+    --black:#0a0a0a; --dark:#111; --mid:#1c1c1c; --border:#252525; --muted:#777; --soft:#bbb; --white:#f5f4f0; --accent:#B8D3E7;
     --danger:#e74c3c; --success:#2ecc71; --warning:#e0b000;
     --dot:'Plex Mono','Space Mono',monospace;
     --z-base: 1;
@@ -36,7 +36,7 @@
     --z-top: 100;
   }
   [data-theme="light"] {
-    --black:#f5f4f0; --dark:#fff; --mid:#eee; --border:#ddd; --muted:#888; --soft:#444; --white:#111; --accent:#6b8500;
+    --black:#f5f4f0; --dark:#fff; --mid:#eee; --border:#ddd; --muted:#888; --soft:#444; --white:#111; --accent:#33251F;
     --danger:#e74c3c; --success:#2ecc71; --warning:#e0b000;
   }
   [data-theme="light"] #sig-canvas { background: #fafafa; border: 1px solid var(--border); }
@@ -123,7 +123,7 @@
   .notif-markall { background: none; border: none; color: var(--accent); font-size: 10px; letter-spacing: .04em; text-transform: none; cursor: pointer; font-family: inherit; padding: 0; }
   .notif-item { display: block; width: 100%; text-align: left; padding: 12px 16px; border: none; background: none; border-bottom: 1px solid var(--border); cursor: pointer; font-family: 'Plex Mono', 'Space Mono', monospace; }
   .notif-item:hover { background: var(--border); }
-  .notif-item.unread { background: rgba(204,235,60,.05); }
+  .notif-item.unread { background: rgba(var(--es-accent-rgb),.05); }
   .notif-item-title { font-size: 12px; color: var(--white); font-weight: 600; display: flex; align-items: center; gap: 6px; }
   .notif-item.unread .notif-item-title::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
   .notif-item-body { font-size: 11.5px; color: var(--soft); margin-top: 3px; line-height: 1.5; }
@@ -274,10 +274,10 @@
   .brand-about-body p:last-child { margin-bottom: 0; }
   .brand-about-positioning { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 12px; color: var(--muted); line-height: 1.6; margin-top: 16px; padding-top: 14px; border-top: 1px dotted var(--border); }
   .brand-about-positioning strong { color: var(--soft); font-weight: 600; }
-  .brand-banner-moq { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 12px; color: var(--accent); background: rgba(204,235,60,.08); display: inline-block; padding: 8px 14px; border-radius: 0; margin-bottom: 14px; }
+  .brand-banner-moq { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 12px; color: var(--accent); background: rgba(var(--es-accent-rgb),.08); display: inline-block; padding: 8px 14px; border-radius: 0; margin-bottom: 14px; }
   .early-access-banner { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 12px; padding: 9px 14px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
   .early-access-banner.locked { color: #e8a15a; background: rgba(232,161,90,.08); border: 1px solid rgba(232,161,90,.28); }
-  .early-access-banner.unlocked { color: var(--accent); background: rgba(204,235,60,.08); border: 1px solid rgba(204,235,60,.28); }
+  .early-access-banner.unlocked { color: var(--accent); background: rgba(var(--es-accent-rgb),.08); border: 1px solid rgba(var(--es-accent-rgb),.28); }
   .product-card.locked .product-img { filter: blur(6px) brightness(.6); }
   .product-card.locked .fav-btn, .product-card.locked .shortlist-btn, .product-card.locked .compare-btn { display: none !important; }
   .locked-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 0 14px; z-index: var(--z-card); pointer-events: none; }
@@ -286,7 +286,7 @@
   /* Compte à rebours — remplace la ligne texte "commandes ouvertes jusqu'au"
      quand l'échéance approche (≤ 14 jours), pour créer une vraie urgence
      visuelle plutôt qu'une date noyée dans le texte. */
-  .deadline-countdown { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, rgba(204,235,60,.1), rgba(204,235,60,.03)); border: 1px solid rgba(204,235,60,.28); padding: 10px 16px; margin-bottom: 14px; font-family: 'Plex Mono', 'Space Mono', monospace; flex-wrap: wrap; }
+  .deadline-countdown { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, rgba(var(--es-accent-rgb),.1), rgba(var(--es-accent-rgb),.03)); border: 1px solid rgba(var(--es-accent-rgb),.28); padding: 10px 16px; margin-bottom: 14px; font-family: 'Plex Mono', 'Space Mono', monospace; flex-wrap: wrap; }
   .dc-label { font-size: 11px; color: var(--soft); }
   .dc-cell { display: flex; align-items: baseline; gap: 4px; }
   .dc-n { font-size: 17px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -323,11 +323,11 @@
   .price-ws { font-size: 15px; font-weight: 700; font-family: var(--dot), monospace; color: var(--accent); }
   .price-retail-tag { font-size: 11px; font-family: 'Plex Mono', 'Space Mono', monospace; color: var(--muted); }
   .price-retail-val { font-size: 12px; font-family: 'Plex Mono', 'Space Mono', monospace; color: var(--soft); }
-  .price-margin { font-size: 11px; font-family: 'Plex Mono', 'Space Mono', monospace; background: rgba(204,235,60,.12); color: var(--accent); border-radius: 0; padding: 1px 5px; font-weight: 700; }
+  .price-margin { font-size: 11px; font-family: 'Plex Mono', 'Space Mono', monospace; background: rgba(var(--es-accent-rgb),.12); color: var(--accent); border-radius: 0; padding: 1px 5px; font-weight: 700; }
   .drawer-price-block { margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
   .drawer-price-ws { font-size: 20px; font-weight: 700; font-family: var(--dot), monospace; color: var(--accent); }
   .drawer-price-retail { font-size: 13px; font-family: 'Plex Mono', 'Space Mono', monospace; color: var(--muted); }
-  .drawer-price-margin { font-size: 12px; font-family: 'Plex Mono', 'Space Mono', monospace; background: rgba(204,235,60,.15); color: var(--accent); border-radius: 0; padding: 2px 8px; font-weight: 700; letter-spacing: .02em; }
+  .drawer-price-margin { font-size: 12px; font-family: 'Plex Mono', 'Space Mono', monospace; background: rgba(var(--es-accent-rgb),.15); color: var(--accent); border-radius: 0; padding: 2px 8px; font-weight: 700; letter-spacing: .02em; }
   .stock-badge { font-size:11px; padding:2px 8px; border-radius: 0; font-weight:500; font-family:'Plex Mono','Space Mono',monospace; }
   .stock-badge.in { background:#1a3a1a; color:#2ecc71; }
   .stock-badge.low { background:#3a2a0a; color:#ffa726; }
@@ -399,7 +399,7 @@
   .order-card:hover { border-color: var(--soft); background: var(--mid); }
   .orders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
   .order-status { display: inline-block; font-size: 10px; padding: 4px 12px; border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-family: 'Plex Mono', 'Space Mono', monospace; margin-top: 8px; }
-  .order-status.confirmed { background: rgba(204,235,60,.12); color: var(--accent); }
+  .order-status.confirmed { background: rgba(var(--es-accent-rgb),.12); color: var(--accent); }
   .order-status.validated { background: #1f3d1f; color: #2ecc71; }
   .order-status.cancelled { background: #2a2a2a; color: var(--muted); }
   /* Frise de suivi — uniquement pour les 4 statuts de progression normale
@@ -415,7 +415,7 @@
   .ot-line { flex: 1; height: 2px; background: var(--border); margin: 5px -6px 0; min-width: 8px; }
   .ot-line.done { background: var(--accent); }
   .loader { text-align: center; padding: 60px; color: var(--muted); font-size: 14px; }
-  .success-check { width:72px; height:72px; border-radius:50%; background:rgba(204,235,60,.1); border:2px dotted var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:28px; color:var(--accent); }
+  .success-check { width:72px; height:72px; border-radius:50%; background:rgba(var(--es-accent-rgb),.1); border:2px dotted var(--accent); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; font-size:28px; color:var(--accent); }
   .msg { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 14px; color: var(--soft); line-height: 1.7; padding: 16px; background: var(--dark); border-radius: 0; margin-top: 14px; }
   .msg.error { color: var(--accent); }
   .product-img { cursor: zoom-in; }
@@ -471,8 +471,8 @@
   /* Indicateur mode présentation — bandeau visible */
   .pres-indicator {
     display: none; position: fixed; top: 10px; left: 12px;
-    z-index: var(--z-top); background: rgba(204,235,60,.15);
-    border: 1px solid rgba(204,235,60,.5); color: var(--accent);
+    z-index: var(--z-top); background: rgba(var(--es-accent-rgb),.15);
+    border: 1px solid rgba(var(--es-accent-rgb),.5); color: var(--accent);
     font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 10px;
     letter-spacing: .1em; padding: 6px 12px; border-radius: 0;
     pointer-events: none; font-weight: 700; text-transform: uppercase;
@@ -768,7 +768,7 @@
 
   /* ── Focus visible ── */
   button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px rgba(204,235,60,.12); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { box-shadow: 0 0 0 3px rgba(var(--es-accent-rgb),.12); }
 
   /* ── View transitions ── */
   @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -1493,6 +1493,7 @@ function applyLang() {
   if (document.getElementById('brand-picker').style.display !== 'none' && allBrands.length) renderBrandPicker();
 }
 </script>
+<link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
 </head>
 <body>
 <div class="shell">
