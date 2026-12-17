@@ -41,6 +41,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     return route.continue();
    });
    await page.goto(server.baseUrl+'/portal');await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&document.getElementById('save-status-cart').classList.contains('saved'));
+   const theme=await page.evaluate(()=>{const root=document.documentElement,prior=root.getAttribute('data-theme');const read=()=>getComputedStyle(root).getPropertyValue('--black').trim().toLowerCase();root.setAttribute('data-theme','dark');const dark=read();root.setAttribute('data-theme','light');const light=read();if(prior===null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',prior);return {dark,light};});
+   assert.deepEqual(theme,{dark:'#33251f',light:'#b8d3e7'});
    await page.evaluate(async({brand,product})=>{await openBrand(brand);changeQty(product,'M',1,'Gold');openProductDrawer(product,true);},{brand,product});
    assert.match(await page.locator('#drawer-price').innerText(),/×2\.60/);
    assert.equal(await page.locator('#drawer-qty-rows .qty-display').innerText(),'1');

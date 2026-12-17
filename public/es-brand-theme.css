@@ -1,0 +1,49 @@
+/* Editions Standard FW27 — shared visual tokens only.
+   RM Mono is not bundled: keep existing licensed Plex Mono until supplied.
+   No layout, spacing, responsive, or business-rule changes. */
+:root {
+  --es-brown: #33251F;
+  --es-ice: #B8D3E7;
+  --black: var(--es-brown);
+  --dark: #3D2F29;
+  --mid: #493A32;
+  --border: #786F69;
+  --muted: #9FB7C8;
+  --soft: #ADC7DA;
+  --white: var(--es-ice);
+  --ink: var(--es-ice);
+  --text: var(--es-ice);
+  --accent: var(--es-ice);
+  --input-bg: #3D2F29;
+  --line: rgba(184,211,231,.55);
+  --line-soft: rgba(184,211,231,.28);
+}
+:root[data-theme="light"], body.bright-mode {
+  --black: var(--es-ice);
+  --dark: #C8DDEC;
+  --mid: #AEC9DE;
+  --border: #758B9A;
+  --muted: #59463A;
+  --soft: #49382F;
+  --white: var(--es-brown);
+  --ink: var(--es-brown);
+  --text: var(--es-brown);
+  --accent: var(--es-brown);
+  --input-bg: #C8DDEC;
+  --line: rgba(51,37,31,.55);
+  --line-soft: rgba(51,37,31,.28);
+}
+html, body:not(.with-bg) { background-color: var(--black); color: var(--ink); }
+body.with-bg { --ink:#fff; --muted:rgba(255,255,255,.82); --accent:var(--es-ice); }
+body:not(.with-bg) .sidebar-logo h2,
+body:not(.with-bg) .stat .num,
+body:not(.with-bg) h1,
+body:not(.with-bg) h3 { color:var(--white); }
+body:not(.with-bg) .sidebar-logo p,
+body:not(.with-bg) .stat .label,
+body:not(.with-bg) .sidebar-footer a,
+body:not(.with-bg) nav a:not(.active) { color:var(--muted); }
+.compare-modal-inner { background:var(--dark); border-color:var(--border); }
+.compare-col { border-color:var(--border); }
+.compare-col-desc,.compare-col-sizes { color:var(--muted); }
+/* Keep image backgrounds, signature surfaces, and semantic error/success colors. */
