@@ -910,6 +910,7 @@ const TRANSLATIONS = {
     dash_view_all_orders: 'Voir toutes mes commandes →', dash_view_catalog: 'Parcourir le catalogue →',
     dash_brands: 'Marques',
     nav_dashboard: 'Accueil', nav_favs: 'Mes favoris',
+    mn_catalog: 'Catalogue', mn_orders: 'Commandes', mn_favs: 'Favoris', mn_profile: 'Profil', mn_cart: 'Sélection', mn_brightness: 'Luminosité', mn_navigation: 'Navigation principale',
     account_title: 'Mon profil', account_info: 'Informations personnelles', account_save: 'Enregistrer les modifications',
     account_pw: 'Changer le mot de passe', pw_current: 'Mot de passe actuel', pw_new: 'Nouveau mot de passe', pw_btn: 'Changer le mot de passe',
     prof_name: 'Prénom / Nom *', prof_company: 'Entreprise / Boutique', prof_email: 'Email', prof_phone: 'Téléphone', prof_country: 'Pays',
@@ -1101,6 +1102,7 @@ const TRANSLATIONS = {
     dash_view_all_orders: 'View all my orders →', dash_view_catalog: 'Browse the catalog →',
     dash_brands: 'Brands',
     nav_dashboard: 'Home', nav_favs: 'My favourites',
+    mn_catalog: 'Catalog', mn_orders: 'Orders', mn_favs: 'Favorites', mn_profile: 'Profile', mn_cart: 'Selection', mn_brightness: 'High visibility', mn_navigation: 'Main navigation',
     account_title: 'My profile', account_info: 'Personal information', account_save: 'Save changes',
     account_pw: 'Change password', pw_current: 'Current password', pw_new: 'New password', pw_btn: 'Change password',
     prof_name: 'First / Last name *', prof_company: 'Company / Store', prof_email: 'Email', prof_phone: 'Phone', prof_country: 'Country',
@@ -1475,6 +1477,8 @@ function applyLang() {
       el.textContent = T[key];
     }
   });
+  document.querySelectorAll('[data-ux-label]').forEach(el => { const val = T[el.dataset.uxLabel]; if (typeof val === 'string') el.textContent = val; });
+  document.querySelectorAll('[data-ux-aria]').forEach(el => { const val = T[el.dataset.uxAria]; if (typeof val === 'string') el.setAttribute('aria-label', val); });
   if (typeof PortalCart !== 'undefined') PortalCart.render();
   if (typeof renderDashboardResources === 'function') renderDashboardResources();
   if (typeof renderPortalMessageFeedback === 'function') renderPortalMessageFeedback();
@@ -1504,6 +1508,7 @@ function applyLang() {
       <a id="nav-catalog" onclick="showView('catalog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg> <span data-t="nav_catalog">Catalogue</span></a>
       <a id="nav-orders" onclick="showView('orders')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg> <span data-t="nav_orders">Mes commandes</span></a>
       <a id="nav-favs" onclick="showView('favs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg> <span data-t="nav_favs">Mes favoris</span></a>
+      <a id="nav-cart" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="showView('cart')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M5 8h14l1 13H4L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg> <span data-ux-label="cart_title">Ma sélection</span></a>
       <a id="nav-shortlist" onclick="showView('shortlist')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg> <span data-t="shortlist_title">Ma shortlist</span></a>
     </nav>
   </div></aside>
@@ -1549,6 +1554,7 @@ function applyLang() {
             <div class="ucompany" id="dd-company"></div>
           </div>
           <button id="dd-shortlist" class="dropdown-item" onclick="closeUserMenu();showView('shortlist')">🔖 <span data-t="shortlist_title">Ma shortlist</span></button>
+          <button id="dd-brightness" class="dropdown-item" onclick="toggleBrightMode();closeUserMenu()">☀ <span data-ux-label="mn_brightness">Luminosité</span></button>
           <div class="dropdown-sep"></div>
           <a id="dd-logout" class="dropdown-item danger" href="/portal-logout" onclick="portalLogout()">⏻ Déconnexion</a>
         </div>
@@ -1563,7 +1569,11 @@ function applyLang() {
       <div class="dash-block-title" data-t="dash_pending">Sélections en attente</div>
       <div id="dash-pending" aria-live="polite"></div>
     </div>
-    <div class="panel dash-info-grid" style="margin-bottom:26px">
+    <div style="margin:0 0 26px">
+      <div class="dash-block-title" data-t="dash_brands">Marques</div>
+      <div id="dash-brands" class="brand-grid"></div>
+    </div>
+      <div class="panel dash-info-grid" style="margin-bottom:26px">
       <div class="c2"></div>
       <div class="dash-info-col">
         <div class="dash-block-title" data-t="dash_orders_recent">Commandes récentes</div>
@@ -1583,10 +1593,7 @@ function applyLang() {
         <div id="dash-contact"></div>
       </div>
     </div>
-    <div style="margin-top:32px">
-      <div class="dash-block-title" data-t="dash_brands">Marques</div>
-      <div id="dash-brands" class="brand-grid"></div>
-    </div>
+    
   </div>
 
   <div id="view-catalog" class="view-section" style="display:none;opacity:1">
@@ -2506,6 +2513,7 @@ function showView(view, _fromPop) {
   document.getElementById('nav-profile')?.classList.toggle('active', view === 'account');
   document.getElementById('nav-favs')?.classList.toggle('active', view === 'favs');
   document.getElementById('nav-shortlist')?.classList.toggle('active', view === 'shortlist');
+  document.getElementById('nav-cart')?.classList.toggle('active', view === 'cart');
   document.getElementById('cart-bar').style.display = (view === 'catalog' && Object.keys(cart).some(k => cart[k].qty > 0)) ? 'flex' : 'none';
   syncChatCartOffset();
   if (view === 'dashboard') loadDashboard();
@@ -2976,15 +2984,17 @@ async function openBrand(brandId, _fromPop) {
   // recherche globale, historique de commandes…) — s'assure que #view-catalog
   // est bien visible avant d'y injecter du contenu, sinon celui-ci se
   // construit dans un conteneur caché (ex. depuis le tableau de bord).
-  ['dashboard','cart','orders','account','favs'].forEach(v => {
+  ['dashboard','cart','orders','account','favs','shortlist'].forEach(v => {
     const el = document.getElementById('view-' + v);
-    if (el) { el.style.display = 'none'; }
+    if (el) { el.style.opacity = '0'; el.style.display = 'none'; }
   });
   const catalogEl = document.getElementById('view-catalog');
   catalogEl.style.display = 'block';
   catalogEl.style.opacity = '1';
-  document.getElementById('nav-dashboard')?.classList.remove('active');
+  ['dashboard','orders','profile','favs','shortlist','cart'].forEach(v => document.getElementById('nav-' + v)?.classList.remove('active'));
   document.getElementById('nav-catalog')?.classList.add('active');
+  if (typeof updateMobileNav === 'function') updateMobileNav('catalog');
+  updateCartBar();
   document.getElementById('brand-picker').style.display = 'none';
   const container = document.getElementById('brand-products');
   container.style.display = 'block';
@@ -5249,25 +5259,25 @@ function syncChatCartOffset() {
 </div>
 
 <!-- Barre de navigation fixe mobile -->
-<nav class="mobile-nav" aria-label="Navigation principale">
-  <button id="mn-catalog" onclick="showView('catalog')" aria-label="Catalogue">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg></span>Catalogue
+<nav class="mobile-nav" aria-label="Navigation principale" data-ux-aria="mn_navigation">
+  <button id="mn-catalog" onclick="showView('catalog')" aria-label="Catalogue" data-ux-aria="mn_catalog">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg></span><span data-ux-label="mn_catalog">Catalogue</span>
   </button>
-  <button id="mn-orders" onclick="showView('orders')" aria-label="Mes commandes">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg></span>Commandes
+  <button id="mn-orders" onclick="showView('orders')" aria-label="Mes commandes" data-ux-aria="mn_orders">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="12" y2="16"/></svg></span><span data-ux-label="mn_orders">Commandes</span>
   </button>
-  <button id="mn-favs" onclick="showView('favs')" aria-label="Mes favoris">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span>Favoris
+  <button id="mn-favs" onclick="showView('favs')" aria-label="Mes favoris" data-ux-aria="mn_favs">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></span><span data-ux-label="mn_favs">Favoris</span>
   </button>
-  <button id="mn-messages" onclick="openChatWidget()" aria-label="Messages" style="position:relative">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span>Messages
+  <button id="mn-messages" onclick="openChatWidget()" aria-label="Messages" data-ux-aria="chat_title" style="position:relative">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span><span data-ux-label="chat_title">Messages</span>
     <span id="mn-msg-badge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);background:var(--accent);color:#111;font-size:9px;font-weight:700;border-radius:0;padding:1px 5px;min-width:14px;text-align:center;line-height:1.4"></span>
   </button>
-  <button id="mn-profile" onclick="showView('account')" aria-label="Mon profil">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>Profil
+  <button id="mn-profile" onclick="showView('account')" aria-label="Mon profil" data-ux-aria="mn_profile">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span data-ux-label="mn_profile">Profil</span>
   </button>
-  <button id="mn-brightness" onclick="toggleBrightMode()" aria-label="Luminosité">
-    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>Luminosité
+  <button id="mn-cart" onclick="showView('cart')" aria-label="Ma sélection" data-ux-aria="cart_title">
+    <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l1 13H4L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg></span><span data-ux-label="mn_cart">Sélection</span>
   </button>
 </nav>
 <script>
@@ -5275,7 +5285,7 @@ function syncChatCartOffset() {
 const _origShowView = typeof showView === 'function' ? showView : null;
 function updateMobileNav(view) {
   document.querySelectorAll('.mobile-nav button').forEach(b => b.classList.remove('active'));
-  const map = { catalog: 'mn-catalog', orders: 'mn-orders', favs: 'mn-favs', account: 'mn-profile' };
+  const map = { catalog: 'mn-catalog', orders: 'mn-orders', favs: 'mn-favs', account: 'mn-profile', cart: 'mn-cart' };
   if (map[view]) document.getElementById(map[view])?.classList.add('active');
   // Le tchat est une fenêtre flottante indépendante de la vue : si elle est
   // ouverte, elle garde son état actif même quand on navigue en dessous.
@@ -5289,7 +5299,7 @@ if (typeof showView === 'function') {
   window.showView = function(view, _fromPop) { _sv(view, _fromPop); updateMobileNav(view); };
 }
 // Init état actif au chargement
-updateMobileNav('catalog');
+updateMobileNav('dashboard');
 
 // ── Comparateur produits ──────────────────────────────────────────────
 let compareList = []; // max 3 product ids
