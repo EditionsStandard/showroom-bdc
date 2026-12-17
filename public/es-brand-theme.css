@@ -7,7 +7,8 @@
   --black: var(--es-brown);
   --dark: #3D2F29;
   --mid: #493A32;
-  --border: #786F69;
+  --border: #929A9E;
+  --es-accent-rgb: 184,211,231;
   --muted: #9FB7C8;
   --soft: #ADC7DA;
   --white: var(--es-ice);
@@ -22,7 +23,8 @@
   --black: var(--es-ice);
   --dark: #C8DDEC;
   --mid: #AEC9DE;
-  --border: #758B9A;
+  --border: #526875;
+  --es-accent-rgb: 51,37,31;
   --muted: #59463A;
   --soft: #49382F;
   --white: var(--es-brown);
@@ -47,3 +49,26 @@ body:not(.with-bg) nav a:not(.active) { color:var(--muted); }
 .compare-col { border-color:var(--border); }
 .compare-col-desc,.compare-col-sizes { color:var(--muted); }
 /* Keep image backgrounds, signature surfaces, and semantic error/success colors. */
+
+/* Admin has legacy literal colors as well as tokens; scope these overrides to its workspace. */
+html[data-es-workspace="admin"] .sidebar,
+html[data-es-workspace="admin"] .card,
+html[data-es-workspace="admin"] .brand-card,
+html[data-es-workspace="admin"] .modal,
+html[data-es-workspace="admin"] .stat { background:var(--dark); border-color:var(--border); }
+html[data-es-workspace="admin"] .sidebar-logo,
+html[data-es-workspace="admin"] .sidebar-footer,
+html[data-es-workspace="admin"] th,
+html[data-es-workspace="admin"] td { border-color:var(--border); }
+html[data-es-workspace="admin"] label,
+html[data-es-workspace="admin"] th,
+html[data-es-workspace="admin"] .brand-card .brand-meta { color:var(--muted); }
+html[data-es-workspace="admin"] .brand-card h4 { color:var(--white); }
+html[data-es-workspace="admin"] input,
+html[data-es-workspace="admin"] textarea,
+html[data-es-workspace="admin"] select { color:var(--ink); border-color:var(--border); }
+html[data-es-workspace="admin"] nav a.active,
+html[data-es-workspace="admin"] nav a:hover { background:var(--mid); color:var(--ink); }
+html[data-es-workspace="admin"] .btn-primary { filter:none; }
+html[data-es-workspace="admin"] .btn-ghost-lime { color:var(--accent); }
+html[data-es-workspace="admin"] .stat-icon { background:var(--stat-bg,var(--mid)); }

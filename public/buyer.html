@@ -12,8 +12,8 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"></noscript>
 <style>
-  :root { --black:#0a0a0a; --dark:#111; --border:#252525; --white:#f5f4f0; --muted:#555; --soft:#999; --accent:#CCEB3C; --dot:'Plex Mono','Space Mono',monospace; --line:rgba(255,255,255,.38); }
-  [data-theme="light"] { --black:#f5f4f0; --dark:#fff; --border:#ddd; --white:#111; --muted:#888; --soft:#444; --accent:#6b8500; --line:rgba(17,17,17,.45); }
+  :root { --black:#0a0a0a; --dark:#111; --border:#252525; --white:#f5f4f0; --muted:#555; --soft:#999; --accent:#B8D3E7; --dot:'Plex Mono','Space Mono',monospace; --line:rgba(255,255,255,.38); }
+  [data-theme="light"] { --black:#f5f4f0; --dark:#fff; --border:#ddd; --white:#111; --muted:#888; --soft:#444; --accent:#33251F; --line:rgba(17,17,17,.45); }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { font-family: 'Plex Mono', 'Space Mono', monospace; background: var(--black); color: var(--white); min-height: 100vh; transition: background .2s, color .2s; }
   .wrap { width: 100%; max-width: 680px; margin: 0 auto; padding: 32px 20px 60px; }
@@ -33,7 +33,7 @@
   .order-date { font-family: 'Plex Mono','Space Mono',monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
   .order-total { font-family: var(--dot), monospace; font-size: 20px; font-weight: 400; color: var(--accent); margin-top: 8px; }
   .order-status { display:inline-block; font-size: 11px; padding: 4px 12px; border-radius:0; margin-top: 8px; text-transform: uppercase; letter-spacing: .08em; font-family: 'Plex Mono', 'Space Mono', monospace; }
-  .order-status.confirmed { background: rgba(204,235,60,.12); color: var(--accent); }
+  .order-status.confirmed { background: rgba(var(--es-accent-rgb),.12); color: var(--accent); }
   .order-status.validated { background: #1f3d1f; color: #5ec95e; }
   .order-status.cancelled { background: #2a2a2a; color: var(--muted); }
   .order-pdf { display: inline-block; margin-top: 10px; font-size: 11px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; font-family: 'Plex Mono','Space Mono',monospace; letter-spacing: .02em; }

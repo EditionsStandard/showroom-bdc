@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" translate="no">
+<html lang="fr" translate="no" data-es-workspace="admin">
 <head>
   <link rel="icon" href="/favicon-editions-standard.ico" type="image/x-icon" sizes="any">
 <link rel="apple-touch-icon" sizes="192x192" href="/editions-standard-icon-192.png">
@@ -17,13 +17,13 @@
   /* Source de vérité couleurs (les var(--*) étaient utilisées sans être définies). */
   :root {
     --black:#0a0a0a; --dark:#111; --mid:#1c1c1c; --border:#252525;
-    --muted:#777; --soft:#bbb; --white:#f5f4f0; --accent:#CCEB3C;
+    --muted:#777; --soft:#bbb; --white:#f5f4f0; --accent:#B8D3E7;
     --input-bg:#1a1a1a; --text:#e0e0e0;
     --danger:#e74c3c; --success:#2ecc71; --warning:#e0b000; --info:#60a5fa;
   }
   [data-theme="light"] {
     --black:#f5f4f0; --dark:#fff; --mid:#eee; --border:#ddd;
-    --muted:#888; --soft:#444; --white:#111; --accent:#6b8500;
+    --muted:#888; --soft:#444; --white:#111; --accent:#33251F;
     --input-bg:#fff; --text:#111;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,7 +36,7 @@
   .sidebar-logo p { font-size: 11px; color: #666; margin-top: 2px; }
   nav { flex: 1; padding: 12px 0; }
   nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: #888; font-size: 13px; text-decoration: none; cursor: pointer; transition: all .15s; border-left: 3px solid transparent; }
-  nav a:hover, nav a.active { color: #fff; background: #1c1c1c; border-left-color: #CCEB3C; }
+  nav a:hover, nav a.active { color: #fff; background: #1c1c1c; border-left-color: var(--accent); }
   nav a svg { width: 16px; height: 16px; flex-shrink: 0; opacity: .6; transition: opacity .15s; }
   nav a span.icon { display: none; }
   /* Emojis résiduels des boutons/liens : rendus en niveaux de gris. Le filtre
@@ -73,10 +73,10 @@
      la 2e rangée visiblement plus larges que celles de la 1re — même largeur
      de colonne garantie ici quel que soit le nombre d'éléments par rangée. */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
-  .stat { background: linear-gradient(135deg, #111 60%, rgba(204,235,60,.03) 100%); border: 1px solid #252525; border-radius: 0; padding: 20px; position: relative; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-  .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--stat-color, #CCEB3C); }
+  .stat { background: linear-gradient(135deg, #111 60%, rgba(var(--es-accent-rgb),.03) 100%); border: 1px solid #252525; border-radius: 0; padding: 20px; position: relative; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--stat-color, var(--accent)); }
   .stat-icon { width: 36px; height: 36px; border-radius: 0; background: var(--stat-bg, #1e2a0a); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
-  .stat-icon svg { width: 18px; height: 18px; color: var(--stat-color, #CCEB3C); }
+  .stat-icon svg { width: 18px; height: 18px; color: var(--stat-color, var(--accent)); }
   .stat .num { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 32px; font-weight: 400; color: #fff; line-height: 1; }
   .stat .label { font-size: 11px; color: #666; margin-top: 6px; text-transform: uppercase; letter-spacing: .06em; }
 
@@ -114,7 +114,7 @@
   .form-group { margin-bottom: 20px; }
   label { display: block; font-size: 9px; font-weight: 400; color: #888; text-transform: uppercase; letter-spacing: .24em; margin-bottom: 9px; }
   input, textarea, select { width: 100%; background: transparent; border: none; border-bottom: 1px solid #333; border-radius: 0; padding: 10px 2px; color: #e0e0e0; font-size: 16px; outline: none; transition: border-color .2s; font-family: inherit; }
-  input:focus, textarea:focus, select:focus { border-bottom-color: #CCEB3C; }
+  input:focus, textarea:focus, select:focus { border-bottom-color: var(--accent); }
   textarea { resize: vertical; min-height: 70px; }
 
   /* Table */
@@ -200,7 +200,7 @@
       border-top: 3px solid transparent; justify-content: center;
       min-height: 52px; display: flex; align-items: center;
     }
-    nav a:hover, nav a.active { border-left-color: transparent; border-top-color: #CCEB3C; background: #1c1c1c; }
+    nav a:hover, nav a.active { border-left-color: transparent; border-top-color: var(--accent); background: #1c1c1c; }
     nav a svg { display: block; width: 20px; height: 20px; }
 
     /* Main content */
@@ -386,7 +386,7 @@
     transition: border-color .2s, color .2s;
     font-family: inherit;
   }
-  #theme-toggle:hover { border-color: #CCEB3C; color: #e0e0e0; }
+  #theme-toggle:hover { border-color: var(--accent); color: #e0e0e0; }
 
   /* ── Lang toggle ── */
   #lang-toggle {
@@ -405,9 +405,9 @@
     font-family: inherit;
     letter-spacing: .05em;
   }
-  #lang-toggle:hover { border-color: #CCEB3C; color: #e0e0e0; }
+  #lang-toggle:hover { border-color: var(--accent); color: #e0e0e0; }
   [data-theme="light"] #lang-toggle { border-color: #ddd; color: #888; }
-  [data-theme="light"] #lang-toggle:hover { border-color: #CCEB3C; color: #111; }
+  [data-theme="light"] #lang-toggle:hover { border-color: var(--accent); color: #111; }
 
   /* ── Light mode ── */
   [data-theme="light"] body { background: #f5f4f0; color: #111; }
@@ -417,17 +417,17 @@
   [data-theme="light"] .sidebar-logo p { color: #999; }
   [data-theme="light"] nav a { color: #666; }
   [data-theme="light"] nav a:hover,
-  [data-theme="light"] nav a.active { color: #111; background: #f3f8d9; border-left-color: #CCEB3C; }
+  [data-theme="light"] nav a.active { color: #111; background: var(--mid); border-left-color: var(--accent); }
   [data-theme="light"] .sidebar-footer { border-top-color: #ddd; }
   [data-theme="light"] #theme-toggle { border-color: #ddd; color: #888; }
-  [data-theme="light"] #theme-toggle:hover { border-color: #CCEB3C; color: #111; }
+  [data-theme="light"] #theme-toggle:hover { border-color: var(--accent); color: #111; }
   [data-theme="light"] .main { background: #f5f4f0; }
   [data-theme="light"] h1,
   [data-theme="light"] h3 { color: #111; }
   [data-theme="light"] .card { background: #ffffff; border-color: #ddd; }
   [data-theme="light"] .table-wrap::after { background: linear-gradient(to right, transparent, rgba(255,255,255,.9)); }
   [data-theme="light"] .stat { background: #ffffff; border-color: #ddd; }
-  [data-theme="light"] .stat .num { color: #6b8500; }
+  [data-theme="light"] .stat .num { color: #33251F; }
   [data-theme="light"] .stat .label { color: #888; }
   [data-theme="light"] th { color: #888; border-bottom-color: #ddd; }
   [data-theme="light"] td { border-bottom-color: #f0f0f0; color: #111; }
@@ -441,11 +441,11 @@
   [data-theme="light"] select { background: transparent; border-color: #ccc; color: #111; }
   [data-theme="light"] input:focus,
   [data-theme="light"] textarea:focus,
-  [data-theme="light"] select:focus { border-color: #CCEB3C; }
+  [data-theme="light"] select:focus { border-color: var(--accent); }
   [data-theme="light"] .modal { background: #ffffff; border-color: #ddd; }
   [data-theme="light"] .modal h3 { color: #111; }
   [data-theme="light"] .modal-overlay { background: rgba(0,0,0,.5); }
-  [data-theme="light"] .tag { background: #f3f8d9; color: #6b8500; }
+  [data-theme="light"] .tag { background: var(--mid); color: #33251F; }
   [data-theme="light"] .sep { background: #ddd; }
   [data-theme="light"] .btn-secondary { background: transparent; color: #777; }
   [data-theme="light"] .btn-secondary:hover { color: #111; }
@@ -454,7 +454,7 @@
   @media (max-width: 768px) {
     [data-theme="light"] .sidebar { background: #ffffff; border-top-color: #ddd; }
     [data-theme="light"] nav a:hover,
-    [data-theme="light"] nav a.active { border-top-color: #CCEB3C; border-left-color: transparent; }
+    [data-theme="light"] nav a.active { border-top-color: var(--accent); border-left-color: transparent; }
   }
 
   /* ── Skeleton loader ── */
@@ -465,9 +465,9 @@
   /* ── Desktop UX improvements ── */
 
   /* 1. Focus visible sur tous les éléments interactifs */
-  .btn:focus-visible { outline: 2px solid var(--accent, #CCEB3C); outline-offset: 2px; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent, #CCEB3C); outline-offset: 0; box-shadow: 0 0 0 3px rgba(204,235,60,.1); }
-  a:focus-visible { outline: 2px solid var(--accent, #CCEB3C); outline-offset: 2px; }
+  .btn:focus-visible { outline: 2px solid var(--accent, #B8D3E7); outline-offset: 2px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent, #B8D3E7); outline-offset: 0; box-shadow: 0 0 0 3px rgba(var(--es-accent-rgb),.1); }
+  a:focus-visible { outline: 2px solid var(--accent, #B8D3E7); outline-offset: 2px; }
 
   /* 2. Cursor pointer sur lignes de table cliquables */
   .table tbody tr { cursor: default; transition: background .12s; }
@@ -477,7 +477,7 @@
   /* 3. Hover sidebar nav — transitions fluides */
   nav a { transition: background .15s, color .15s, opacity .15s; }
   nav a:hover { opacity: 1; }
-  nav a:focus-visible { outline: 2px solid var(--accent, #CCEB3C); outline-offset: -2px; }
+  nav a:focus-visible { outline: 2px solid var(--accent, #B8D3E7); outline-offset: -2px; }
 
   /* 6. Transitions boutons — évite les transitions parasites sur box-shadow/transform */
   .btn { transition: background .15s ease-out, border-color .15s ease-out, color .15s ease-out, opacity .15s ease-out; }
@@ -543,7 +543,7 @@
   #dashboard > h3 { position: relative; padding-left: 26px; font-family: 'Plex Mono', 'Space Mono', monospace; font-weight: 400; }
   #dashboard > h3::before {
     content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
-    width: 18px; height: 2px; border-radius: 0; background: var(--accent, #CCEB3C);
+    width: 18px; height: 2px; border-radius: 0; background: var(--accent, #B8D3E7);
   }
 
   /* Tableaux — séparateurs pointillés, survol monochrome discret */
@@ -552,7 +552,7 @@
   #dashboard #recent-orders-table tbody tr:hover { background: rgba(255,255,255,.03); }
 
   /* Indicateur "en ligne" : forcé sur l'accent vert (le point unique) */
-  #dashboard #stat-online span[style*="#2ecc71"] { background: var(--accent, #CCEB3C) !important; box-shadow: 0 0 6px var(--accent, #CCEB3C) !important; }
+  #dashboard #stat-online span[style*="#2ecc71"] { background: var(--accent, #B8D3E7) !important; box-shadow: 0 0 6px var(--accent, #B8D3E7) !important; }
 
   /* Mobile : empile toutes les grilles multi-colonnes du dashboard (graphes,
      analytiques) sur une seule colonne — sinon contenu serré ou tronqué. */
@@ -582,7 +582,7 @@
   /* Placeholder du composer riche (message d'invitation prospect) — un
      contenteditable n'a pas d'attribut placeholder natif comme <textarea>. */
   #prospect-invite-msg:empty:before { content: attr(data-empty-text); color: #666; }
-  #prospect-invite-msg a { color: var(--accent, #ccEB3C); text-decoration: underline; }
+  #prospect-invite-msg a { color: var(--accent, #B8D3E7); text-decoration: underline; }
 
   .nav-group { border-top:1px solid var(--border); margin-top:8px; padding-top:6px; }
   .nav-group summary { cursor:pointer; padding:10px 14px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
