@@ -15,7 +15,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   });
   browser=await browserType.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
   for(const profile of profiles)for(const lang of ['fr','en']){
-   const {width,name}=profile;
+   const {name,recoverCommitted}=profile;
    const buyer=id('buyer'),sid=randomUUID(),now=Date.now();
    await db(async c=>{
     await c.query("INSERT INTO buyers(id,email,password_hash,name,company,country) VALUES($1,$2,'not-a-password','Synthetic Buyer','Synthetic Shop','FR')",[buyer,buyer+'@example.test']);
@@ -34,8 +34,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     if(u.pathname==='/api/portal/cart-state'&&route.request().method()==='GET'&&holdRead){holdRead=false;return new Promise(resolve=>{heldRead=async()=>{await route.fulfill({contentType:'application/json',body:JSON.stringify(oldSnapshot)});resolve();};});}
     if(u.pathname==='/api/portal/checkout-v2'&&route.request().method()==='POST'){
      posts++;payload=route.request().postDataJSON();
-     if(width===1440)await route.fetch(); // commit, then lose the response
-     if(width===360&&lang==='en')return route.fulfill({contentType:'application/json',body:'{}'});
+     if(recoverCommitted)await route.fetch(); // commit, then lose the response
+     if(!recoverCommitted&&lang==='en')return route.fulfill({contentType:'application/json',body:'{}'});
      return route.abort();
     }
     return route.continue();
@@ -76,9 +76,9 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
    const persisted=await page.evaluate(()=>localStorage.getItem('buyer_cart_attempt_v2:'+encodeURIComponent(me.id)));
    assert.ok(persisted.includes(payload.request_key));assert.equal(persisted.includes('data:image'),false);
    if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-pending-${name}-${lang}.png`)});
-   holdRead=width===1440;await page.reload();await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&typeof me!=='undefined'&&me?.id);
+   holdRead=recoverCommitted;await page.reload();await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&typeof me!=='undefined'&&me?.id);
    await page.evaluate(()=>showView('cart'));await page.locator('[data-cart-recover]').waitFor();
-   if(width===1440){
+   if(recoverCommitted){
     await page.locator('[data-cart-recover]').click();await page.locator('#view-success').waitFor({state:'visible'});
     assert.match(await page.locator('#success-detail').innerText(),/ES-/);
     while(!heldRead)await new Promise(resolve=>setTimeout(resolve,5));await heldRead();
@@ -88,11 +88,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     const delayed=await api('/api/portal/checkout-v2','POST',payload);assert.equal(delayed.status,409);
     assert.equal(Object.values((await api('/api/portal/cart-state')).body.cart)[0].qty,3);
    }
-   const count=await db(async c=>Number((await c.query('SELECT COUNT(*) AS n FROM orders WHERE buyer_id=$1',[buyer])).rows[0].n));assert.equal(count,width===1440?1:0);
+   const count=await db(async c=>Number((await c.query('SELECT COUNT(*) AS n FROM orders WHERE buyer_id=$1',[buyer])).rows[0].n));assert.equal(count,recoverCommitted?1:0);
    assert.equal(posts,1);assert.equal(await page.evaluate(()=>localStorage.getItem('buyer_cart_attempt_v2:'+encodeURIComponent(me.id))),null);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
    if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`cart-resolved-${name}-${lang}.png`)});
-   console.log(`PASS real local server cart conflict, explicit choice, reload and ${width===1440?'lost response recovery':'unknown attempt closure'}: ${name} ${lang}`);
+   console.log(`PASS real local server cart conflict, explicit choice, reload and ${recoverCommitted?'lost response recovery':'unknown attempt closure'}: ${name} ${lang}`);
    await page.evaluate(()=>{localStorage.setItem('buyer_cart_attempt_v2:test','test');portalLogout();});assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('portal_cart_')||k.startsWith('buyer_cart_attempt_v2:'))),false);
    await context.close();
   }

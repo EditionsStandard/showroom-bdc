@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..');
   const browser=await browserType.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
   try {
     for(const profile of profiles)for(const lang of ['fr','en']) {
-       const {width,name}=profile;
+       const {name}=profile;
       const context=await browser.newContext(contextOptions(profile)),page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.addInitScript(lang=>localStorage.setItem('portal_lang',lang),lang);
@@ -155,6 +155,10 @@ const root=path.resolve(__dirname,'..');
       assert.equal(await page.locator('#view-catalog').isVisible(),true);
       assert.equal(await page.locator('#mn-catalog').evaluate(el=>el.classList.contains('active')),true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
+      await page.evaluate(()=>showView('dashboard'));
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-catalog')).display==='none');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard horizontal overflow');
+      if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-final-${name}-${lang}.png`)});
       assert.deepEqual(errors,[]);
       console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${name} ${lang}`);
       await context.close();
