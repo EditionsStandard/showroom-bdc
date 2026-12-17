@@ -54,6 +54,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
         return route.continue();
       });
       await page.goto(server.baseUrl+'/admin');
+      assert.equal(await page.locator('link[href*="admin-v45.css"]').count(),1);
+      const originalTheme=await page.locator('html').getAttribute('data-theme');
+      for(const mode of ['light','dark']){
+        await page.evaluate(mode=>document.documentElement.setAttribute('data-theme',mode),mode);
+        assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--black').trim().toLowerCase()),mode==='light'?'#f8f6f2':'#33251f');
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'V4.5 admin theme overflow');
+        assert.equal(await page.locator('.v45-admin-wordmark').evaluateAll(els=>els.filter(el=>el.getClientRects().length>0).length),1,'one visible wordmark');
+      }
+      await page.evaluate(mode=>document.documentElement.setAttribute('data-theme',mode),originalTheme);
       await page.waitForFunction(()=>document.querySelector('[data-dashboard-stats-retry]')&&document.querySelector('[data-revenue-chart-retry]')&&document.querySelector('[data-top-products-retry]'));
       assert.equal(await page.locator('#stat-orders').innerText(),'—');
       assert.equal(await page.locator('#stat-conversion').innerText(),'—');
@@ -94,6 +103,12 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
       assert.equal(chartCalls,healthyCharts);assert.equal(productCalls,healthyProducts);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'admin overflow');
       if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.locator('#conversion-card').screenshot({path:path.join(process.env.SCREENSHOT_DIR,`selection-acceptance-${width}-${lang}.png`)});}
+      if(process.env.SCREENSHOT_DIR){
+        for(const mode of ['light','dark']){
+          await page.evaluate(mode=>document.documentElement.setAttribute('data-theme',mode),mode);
+          await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`admin-v45-${width}-${lang}-${mode}.png`),animations:'disabled'});
+        }
+      }
       assert.deepEqual(errors,[]);console.log(`PASS commercial KPI labels, active totals, distinct orders, independent stats/chart/product retries and stale response protection: ${width}px ${lang}`);
       await context.close();
     }

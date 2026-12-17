@@ -667,12 +667,13 @@
 })();
 </script>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/admin-v45.css?v=20261217-1">
 </head>
 <body>
 
 <div class="sidebar">
   <div class="sidebar-logo">
-    <img src="/logo.svg" alt="Editions Standard" style="width:64px;height:64px;border-radius:0;display:block">
+    <span class="v45-admin-wordmark" role="img" aria-label="Éditions Standard"></span>
   </div>
   <nav>
     <a class="active" data-section="dashboard"><span class="icon">🏠</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> <span data-t="nav_dashboard">Tableau de bord</span></a>
@@ -700,8 +701,9 @@
 
 <div class="main">
   <div class="topbar">
-    <div style="display:flex;gap:8px;align-items:center;flex:1;max-width:360px;position:relative">
-      <input id="global-search-input" type="text" data-tp="global_search_placeholder" placeholder="🔍 Rechercher commandes, acheteurs…" oninput="globalSearch(this.value)"
+    <span class="v45-admin-wordmark v45-mobile-wordmark" role="img" aria-label="Éditions Standard"></span>
+    <div class="v45-admin-search" style="display:flex;gap:8px;align-items:center;flex:1;max-width:360px;position:relative">
+      <input id="global-search-input" type="text" aria-label="Rechercher / Search" data-tp="global_search_placeholder" placeholder="🔍 Rechercher commandes, acheteurs…" oninput="globalSearch(this.value)"
         style="width:100%;padding:7px 2px;border-radius:0;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-size:16px;font-family:inherit;outline:none">
       <div id="global-search-dropdown" style="display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--input-bg);border:1px solid #333;border-radius: 0;z-index:999;max-height:320px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
     </div>
@@ -709,7 +711,7 @@
       <button id="theme-toggle-mob" onclick="toggleTheme()" style="background:none;border:none;border-radius:0;padding:6px 10px;font-size:11px;color:#aaa;cursor:pointer;min-height:36px;min-width:36px">☀️</button>
       <button id="lang-toggle-mob" onclick="toggleLang()" style="background:none;border:none;border-radius:0;padding:6px 10px;font-size:11px;color:var(--accent);cursor:pointer;min-height:36px;min-width:36px">EN</button>
     </div>
-    <a href="/portal" target="_blank" data-tt="dash_view_portal_title" title="Voir le portail acheteur" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius: 0;border:none;background:none;color:#888;font-size:11px;text-decoration:none;cursor:pointer;font-family:inherit" onmouseover="this.style.borderColor='#CCEB3C';this.style.color='#CCEB3C'" onmouseout="this.style.borderColor='#333';this.style.color='#888'">
+    <a href="/portal" target="_blank" rel="noopener noreferrer" data-tt="dash_view_portal_title" title="Voir le portail acheteur" style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius: 0;border:none;background:none;color:#888;font-size:11px;text-decoration:none;cursor:pointer;font-family:inherit" onmouseover="this.style.borderColor='#CCEB3C';this.style.color='#CCEB3C'" onmouseout="this.style.borderColor='#333';this.style.color='#888'">
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       <span data-t="dash_portal_link">Portail</span>
     </a>
@@ -740,6 +742,7 @@
       <div id="online-buyers-list"><p style="font-size:12px;color:#555" data-t="loading_label">Chargement…</p></div>
     </div>
 
+    <h3 class="v45-section-label" data-t="v45_commercial_summary">Synthèse commerciale</h3>
     <div id="dashboard-stats-status" role="status" aria-live="polite" style="font-size:12px;margin-bottom:8px"></div>
     <div class="stats">
       <div class="stat" style="--stat-color:#CCEB3C;--stat-bg:#1e2a0a">
@@ -2645,6 +2648,7 @@ const TRANSLATIONS = {
     logout: '⏻ Déconnexion',
     // Section headings
     h1_dashboard: 'Tableau de bord', h1_brands: 'Marques & Collections',
+    v45_commercial_summary: 'Synthèse commerciale',
     dash_kicker: 'Vue d\'ensemble de votre showroom en temps réel',
     h1_orders: 'Commandes', h1_settings: 'Paramètres', h1_staff: 'Comptes', h1_buyers: 'Acheteurs',
     // Stats
@@ -2865,6 +2869,7 @@ const TRANSLATIONS = {
     logout: '⏻ Log out',
     // Section headings
     h1_dashboard: 'Dashboard', h1_brands: 'Brands & Collections',
+    v45_commercial_summary: 'Commercial overview',
     dash_kicker: 'A real-time overview of your showroom',
     h1_orders: 'Orders', h1_settings: 'Settings', h1_staff: 'Accounts', h1_buyers: 'Buyers',
     // Stats
