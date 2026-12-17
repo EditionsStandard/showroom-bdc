@@ -1,0 +1,25 @@
+name: Offline visual preview (synthetic only)
+on:
+  push:
+    branches: [b2b-offline-preview-fw27]
+  workflow_dispatch:
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node -c scripts/build-offline-preview.cjs
+          node -c scripts/offline-preview-fixtures.js
+          node scripts/build-offline-preview.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: editions-standard-offline-preview
+          path: preview-export/
+          retention-days: 7
+          if-no-files-found: error
