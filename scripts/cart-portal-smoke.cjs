@@ -11,7 +11,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await db(async c=>{
    await c.query('CREATE TABLE IF NOT EXISTS user_sessions(sid varchar PRIMARY KEY,sess json NOT NULL,expire timestamp NOT NULL)');
    await c.query("INSERT INTO brands(id,name,subscription_status,min_per_reference,cgv_text) VALUES($1,'Synthetic cart brand','active',1,'Synthetic terms')",[brand]);
-   await c.query("INSERT INTO products(id,brand_id,reference,price,sizes,color,stock_enabled,stock_qty) VALUES($1,$2,'CART-UI-ONLY',12.5,'M','Gold',true,100)",[product,brand]);
+   await c.query("INSERT INTO products(id,brand_id,reference,price,price_retail,sizes,color,stock_enabled,stock_qty,variants) VALUES($1,$2,'CART-UI-ONLY',12.5,32.5,'M','Gold',true,100,$3)",[product,brand,JSON.stringify([{color:'Gold'},{color:'Silver'}])]);
   });
   browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
   for(const width of [360,1440])for(const lang of ['fr','en']){
@@ -40,7 +40,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     return route.continue();
    });
    await page.goto(server.baseUrl+'/portal');await page.waitForFunction(()=>typeof PortalCart!=='undefined'&&document.getElementById('save-status-cart').classList.contains('saved'));
-   await page.evaluate(async({brand,product})=>{await openBrand(brand);changeQty(product,'M',1,'Gold');showView('cart');await PortalCart.sync();},{brand,product});
+   await page.evaluate(async({brand,product})=>{await openBrand(brand);changeQty(product,'M',1,'Gold');openProductDrawer(product,true);},{brand,product});
+   assert.match(await page.locator('#drawer-price').innerText(),/×2\.60/);
+   assert.equal(await page.locator('#drawer-qty-rows .qty-display').innerText(),'1');
+   await page.locator('#drawer-color-variants .color-swatch-btn').nth(1).click();
+   assert.equal(await page.locator('#drawer-qty-rows .qty-display').innerText(),'0');
+   await page.locator('#drawer-color-variants .color-swatch-btn').nth(0).click();
+   assert.equal(await page.locator('#drawer-qty-rows .qty-display').innerText(),'1');
+   assert.match(await page.locator('#drawer-selection-summary').innerText(),/12\.50/);
+   await page.evaluate(async()=>{closeProductDrawer(true);showView('cart');await PortalCart.sync();});
    assert.match(await page.locator('#cart-budget-summary').innerText(),/12\.50/);
    assert.match(await page.locator('#btn-confirm-order').innerText(),lang==='fr'?/proposition de commande/i:/order proposal/i);
    const base=(await api('/api/portal/cart-state')).body,remote=JSON.parse(JSON.stringify(base.cart));Object.values(remote)[0].qty=2;

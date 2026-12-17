@@ -911,7 +911,7 @@ const TRANSLATIONS = {
     dash_brands: 'Marques',
     nav_dashboard: 'Accueil', nav_favs: 'Mes favoris',
     mn_catalog: 'Catalogue', mn_orders: 'Commandes', mn_favs: 'Favoris', mn_profile: 'Profil', mn_cart: 'Sélection', mn_brightness: 'Luminosité', mn_navigation: 'Navigation principale',
-    ux_export: 'Exporter', ux_share: 'Partager', ux_clear: 'Tout effacer', ux_po: 'N° de commande acheteur (facultatif)', ux_sig_type: 'Ou tapez votre nom comme signature', ux_sig_typed: 'Signature (nom tapé)', ux_sig_draw: 'Revenir à la signature manuscrite', ux_full_name: 'Prénom Nom', ux_units: 'article(s)', ux_wholesale: 'Wholesale HT', ux_ratio: 'Coefficient PVC / wholesale', ux_product_selection: 'Votre sélection pour cette référence', ux_budget: 'Total wholesale HT', ux_estimate: 'Conversion indicative — montant de référence en EUR', ux_minimum: 'Minimum de commande non atteint — complétez votre sélection pour valider.',
+    ux_export: 'Exporter', ux_share: 'Partager', ux_clear: 'Tout effacer', ux_po: 'N° de commande acheteur (facultatif)', ux_sig_type: 'Ou tapez votre nom comme signature', ux_sig_typed: 'Signature (nom tapé)', ux_sig_draw: 'Revenir à la signature manuscrite', ux_full_name: 'Prénom Nom', ux_units: 'article(s)', ux_wholesale: 'Wholesale HT', ux_ratio: 'Coefficient PVC / wholesale', ux_product_selection: 'Votre sélection pour cette référence', ux_budget: 'Total wholesale HT', ux_partial_budget: 'Sous-total connu HT — prix sur demande exclus', ux_estimate: 'Conversion indicative — montant de référence en EUR', ux_minimum: 'Minimum de commande non atteint — complétez votre sélection pour valider.',
     account_title: 'Mon profil', account_info: 'Informations personnelles', account_save: 'Enregistrer les modifications',
     account_pw: 'Changer le mot de passe', pw_current: 'Mot de passe actuel', pw_new: 'Nouveau mot de passe', pw_btn: 'Changer le mot de passe',
     prof_name: 'Prénom / Nom *', prof_company: 'Entreprise / Boutique', prof_email: 'Email', prof_phone: 'Téléphone', prof_country: 'Pays',
@@ -1104,7 +1104,7 @@ const TRANSLATIONS = {
     dash_brands: 'Brands',
     nav_dashboard: 'Home', nav_favs: 'My favourites',
     mn_catalog: 'Catalog', mn_orders: 'Orders', mn_favs: 'Favorites', mn_profile: 'Profile', mn_cart: 'Selection', mn_brightness: 'High visibility', mn_navigation: 'Main navigation',
-    ux_export: 'Export', ux_share: 'Share', ux_clear: 'Clear all', ux_po: 'Buyer PO number (optional)', ux_sig_type: 'Or type your name as your signature', ux_sig_typed: 'Signature (typed name)', ux_sig_draw: 'Return to handwritten signature', ux_full_name: 'Full name', ux_units: 'item(s)', ux_wholesale: 'Wholesale excl. VAT', ux_ratio: 'RRP / wholesale ratio', ux_product_selection: 'Your selection for this reference', ux_budget: 'Wholesale total excl. VAT', ux_estimate: 'Indicative conversion — reference amount in EUR', ux_minimum: 'Order minimum not reached — complete your selection to continue.',
+    ux_export: 'Export', ux_share: 'Share', ux_clear: 'Clear all', ux_po: 'Buyer PO number (optional)', ux_sig_type: 'Or type your name as your signature', ux_sig_typed: 'Signature (typed name)', ux_sig_draw: 'Return to handwritten signature', ux_full_name: 'Full name', ux_units: 'item(s)', ux_wholesale: 'Wholesale excl. VAT', ux_ratio: 'RRP / wholesale ratio', ux_product_selection: 'Your selection for this reference', ux_budget: 'Wholesale total excl. VAT', ux_partial_budget: 'Known subtotal excl. VAT — price on request excluded', ux_estimate: 'Indicative conversion — reference amount in EUR', ux_minimum: 'Order minimum not reached — complete your selection to continue.',
     account_title: 'My profile', account_info: 'Personal information', account_save: 'Save changes',
     account_pw: 'Change password', pw_current: 'Current password', pw_new: 'New password', pw_btn: 'Change password',
     prof_name: 'First / Last name *', prof_company: 'Company / Store', prof_email: 'Email', prof_phone: 'Phone', prof_country: 'Country',
@@ -1623,7 +1623,7 @@ function applyLang() {
     </div>
     <div id="cart-sync-panel" class="panel" role="status" aria-live="polite" hidden style="padding:16px;margin-bottom:20px;overflow-wrap:anywhere"></div>
     <div class="checkout-layout">
-      <div><div id="cart-budget-summary" role="status" aria-live="polite" style="border:1px solid var(--border);padding:16px;margin-bottom:20px;line-height:1.6" hidden></div><div id="cart-lines"></div></div>
+      <div style="min-width:0"><div id="cart-budget-summary" role="status" aria-live="polite" style="border:1px solid var(--border);padding:16px;margin-bottom:20px;line-height:1.6" hidden></div><div id="cart-lines"></div></div>
       <div id="checkout-form">
         <div class="field"><label data-field="name">Nom complet *</label><input id="ck-name"></div>
         <div class="field"><label data-field="company">Société</label><input id="ck-company"></div>
@@ -3480,8 +3480,10 @@ function refreshDrawerSelection() {
   if (!el || !drawerProduct || !currentBrand) return;
   const lines=Object.values(cart).filter(l=>l.brand_id===currentBrand.id && l.product_id===drawerProduct.id);
   const qty=lines.reduce((sum,l)=>sum+Number(l.qty||0),0);
-  const total=lines.reduce((sum,l)=>sum+Number(l.qty||0)*Number(l.price||0),0);
-  el.textContent=t('ux_product_selection')+' · '+qty+' '+t('pieces_label')+' · '+fmtPrice(total)+' '+t('excl_vat_label');
+  const priced=lines.filter(l=>Number.isFinite(Number(l.price))&&Number(l.price)>0);
+  const total=priced.reduce((sum,l)=>sum+Number(l.qty||0)*Number(l.price),0);
+  const incomplete=priced.length!==lines.length;
+  el.textContent=t('ux_product_selection')+' · '+qty+' '+t('pieces_label')+' · '+(incomplete?t('ux_partial_budget')+': ':'')+fmtPrice(total)+' '+t('excl_vat_label');
 }
 function refreshQuantityDisplays() {
   document.querySelectorAll('[data-qty-product][data-qty-delta="1"]').forEach(btn => {
@@ -3605,12 +3607,13 @@ let moqBlocked = false;
 
   document.getElementById('cart-lines').innerHTML = linesHtml || `<p class="msg">${t('cart_empty')}</p>`;
   const budget=document.getElementById('cart-budget-summary');
-  const total=items.reduce((sum,l)=>sum+Number(l.qty||0)*Number(l.price||0),0);
+  const pricedItems=items.filter(l=>Number.isFinite(Number(l.price))&&Number(l.price)>0);
+  const total=pricedItems.reduce((sum,l)=>sum+Number(l.qty||0)*Number(l.price),0);
   const units=items.reduce((sum,l)=>sum+Number(l.qty||0),0);
   budget.hidden=!items.length;
   budget.textContent='';
   if(items.length){
-    const title=document.createElement('div');title.textContent=t('ux_budget');
+    const title=document.createElement('div');title.textContent=t(pricedItems.length===items.length?'ux_budget':'ux_partial_budget');
     const amount=document.createElement('strong');amount.style.fontSize='20px';amount.style.display='block';amount.textContent=fmtPrice(total);
     const detail=document.createElement('div');detail.textContent=units+' '+t('pieces_label')+' · '+new Set(items.map(l=>OrderingRules.referenceKey(l))).size+' '+t('references_label');
     budget.append(title,amount,detail);
