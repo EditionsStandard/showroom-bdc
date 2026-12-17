@@ -912,6 +912,7 @@ const TRANSLATIONS = {
     dash_brands: 'Marques',
     nav_dashboard: 'Accueil', nav_favs: 'Mes favoris',
     mn_catalog: 'Catalogue', mn_orders: 'Commandes', mn_favs: 'Favoris', mn_profile: 'Profil', mn_cart: 'Sélection', mn_brightness: 'Luminosité', mn_navigation: 'Navigation principale',
+    ux_catalog_heading: 'Collections', ux_filter_reset: 'Réinitialiser les filtres', ux_product_count: n => n+' référence'+(n===1?'':'s'), ux_search_label: 'Rechercher dans les collections',
     ux_export: 'Exporter', ux_share: 'Partager', ux_clear: 'Tout effacer', ux_po: 'N° de commande acheteur (facultatif)', ux_sig_type: 'Ou tapez votre nom comme signature', ux_sig_typed: 'Signature (nom tapé)', ux_sig_draw: 'Revenir à la signature manuscrite', ux_full_name: 'Prénom Nom', ux_units: 'article(s)', ux_wholesale: 'Wholesale HT', ux_ratio: 'Coefficient PVC / wholesale', ux_product_selection: 'Votre sélection pour cette référence', ux_budget: 'Total wholesale HT', ux_partial_budget: 'Sous-total connu HT — prix sur demande exclus', ux_estimate: 'Conversion indicative — montant de référence en EUR', ux_minimum: 'Minimum de commande non atteint — complétez votre sélection pour valider.',
     account_title: 'Mon profil', account_info: 'Informations personnelles', account_save: 'Enregistrer les modifications',
     account_pw: 'Changer le mot de passe', pw_current: 'Mot de passe actuel', pw_new: 'Nouveau mot de passe', pw_btn: 'Changer le mot de passe',
@@ -1105,6 +1106,7 @@ const TRANSLATIONS = {
     dash_brands: 'Brands',
     nav_dashboard: 'Home', nav_favs: 'My favourites',
     mn_catalog: 'Catalog', mn_orders: 'Orders', mn_favs: 'Favorites', mn_profile: 'Profile', mn_cart: 'Selection', mn_brightness: 'High visibility', mn_navigation: 'Main navigation',
+    ux_catalog_heading: 'Collections', ux_filter_reset: 'Reset filters', ux_product_count: n => n+' reference'+(n===1?'':'s'), ux_search_label: 'Search collections',
     ux_export: 'Export', ux_share: 'Share', ux_clear: 'Clear all', ux_po: 'Buyer PO number (optional)', ux_sig_type: 'Or type your name as your signature', ux_sig_typed: 'Signature (typed name)', ux_sig_draw: 'Return to handwritten signature', ux_full_name: 'Full name', ux_units: 'item(s)', ux_wholesale: 'Wholesale excl. VAT', ux_ratio: 'RRP / wholesale ratio', ux_product_selection: 'Your selection for this reference', ux_budget: 'Wholesale total excl. VAT', ux_partial_budget: 'Known subtotal excl. VAT — price on request excluded', ux_estimate: 'Indicative conversion — reference amount in EUR', ux_minimum: 'Order minimum not reached — complete your selection to continue.',
     account_title: 'My profile', account_info: 'Personal information', account_save: 'Save changes',
     account_pw: 'Change password', pw_current: 'Current password', pw_new: 'New password', pw_btn: 'Change password',
@@ -1631,7 +1633,7 @@ function applyLang() {
     </div>
     <div id="cart-sync-panel" class="panel" role="status" aria-live="polite" hidden style="padding:16px;margin-bottom:20px;overflow-wrap:anywhere"></div>
     <div class="checkout-layout">
-      <div style="min-width:0"><div id="cart-budget-summary" role="status" aria-live="polite" style="border:1px solid var(--border);padding:16px;margin-bottom:20px;line-height:1.6" hidden></div><div id="cart-lines"></div></div>
+      <div style="min-width:0"><div id="cart-budget-summary" class="v45-budget-summary" role="status" aria-live="polite" hidden></div><div id="cart-lines"></div></div>
       <div id="checkout-form">
         <div class="field"><label data-field="name">Nom complet *</label><input id="ck-name"></div>
         <div class="field"><label data-field="company">Société</label><input id="ck-company"></div>
@@ -2907,21 +2909,16 @@ function renderBrandPicker() {
   const el = document.getElementById('brand-picker');
   const greeting = me?.name ? t('greeting_hello', me.name.split(' ')[0]) : t('greeting_welcome');
   el.innerHTML = `
-    <div style="margin-bottom:28px;padding:20px 24px;background:var(--dark);border:1px solid var(--border);border-radius: 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <div>
-        <div style="font-family:var(--dot),monospace;font-size:18px;margin-bottom:4px">${greeting}</div>
-        <div style="font-family:'Plex Mono','Space Mono',monospace;font-size:13px;color:var(--muted)">${t('welcome_sub')}</div>
-      </div>
-      <div style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--soft);text-align:right">
-        ${t('welcome_brands', allBrands.length)}
-      </div>
-    </div>
+    <header class="v45-catalog-lead">
+      <div><p class="v45-kicker">PRIVATE SHOWROOM</p><h2 class="section-title">${esc(t('ux_catalog_heading'))}</h2><p class="v45-catalog-intro">${esc(t('welcome_sub'))}</p></div>
+      <p class="v45-catalog-count">${esc(t('welcome_brands', allBrands.length))}</p>
+    </header>
     <div class="global-search-wrap">
       <span class="global-search-icon">🔍</span>
-      <input type="text" id="global-search-input" placeholder="${t('global_search_ph')}" oninput="onGlobalSearch(this.value);document.getElementById('gs-clear').classList.toggle('visible',this.value.length>0)">
+      <input type="text" id="global-search-input" aria-label="${esc(t('ux_search_label'))}" placeholder="${esc(t('global_search_ph'))}" oninput="onGlobalSearch(this.value);document.getElementById('gs-clear').classList.toggle('visible',this.value.length>0)">
       <button id="gs-clear" class="global-search-clear" onclick="document.getElementById('global-search-input').value='';onGlobalSearch('');this.classList.remove('visible')" aria-label="Effacer">✕</button>
     </div>
-    <div id="global-search-results" class="global-search-results"></div>
+    <div id="global-search-results" class="global-search-results" aria-live="polite"></div>
     <div id="brand-grid-inner" class="brand-grid">` +
     allBrands.map(brandCardHtml).join('') + '</div>';
   translateVisibleContent(el); // bios traduites si langue ≠ FR
@@ -2937,7 +2934,7 @@ function brandCardHtml(b, i) {
   const idx = String(i + 1).padStart(2, '0');
   const desc = b.about_text ? `<div class="brand-desc" data-tr="${esc(b.about_text)}">${esc(b.about_text)}</div>` : '';
   const meta = [];
-  if (b.moq_qty && Number(b.moq_qty) > 0) meta.push(`MOQ ${parseInt(b.moq_qty)}`);
+  if (Number(b.moq_qty) > 0) meta.push(t(b.moq_strict === true || b.moq_strict === 'true' ? 'minimum_order_label':'recommended_opening_label')+' · '+parseInt(b.moq_qty)+' '+t('pieces_label'));
   if (b.lookbook_url) meta.push('Lookbook');
   const metaHtml = meta.length ? `<div class="brand-meta">${meta.map(m => `<span>${esc(m)}</span>`).join('')}</div>` : '';
   const cta = (currentLang === 'fr' ? 'Voir la collection' : 'View collection') + ' →';
@@ -3181,7 +3178,7 @@ async function openBrand(brandId, _fromPop) {
     ${reorderHtml}
     <div class="search-bar-sticky" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
       <div class="search-bar" style="margin-bottom:0;flex:1;min-width:200px;max-width:360px">
-        <input id="product-search" type="text" placeholder="${t('search_ph')}" oninput="applyProductFilters()">
+        <input id="product-search" type="text" aria-label="${esc(t('ux_search_label'))}" placeholder="${esc(t('search_ph'))}" oninput="applyProductFilters()">
       </div>
       <div class="view-toggle">
         <button id="vt-grid" class="active" title="Grille" onclick="setProductView('grid')">⊞</button>
@@ -3204,6 +3201,7 @@ async function openBrand(brandId, _fromPop) {
     </div>
     <div id="collection-filters" class="collection-filters"></div>
     <div id="category-filters" class="collection-filters"></div>
+    <div class="v45-filter-summary"><span id="v45-product-count" aria-live="polite"></span><button type="button" class="btn-secondary" onclick="clearFilters()">${esc(t('ux_filter_reset'))}</button></div>
     <div id="recently-viewed-section" style="display:none;padding:12px 0 0"></div>
     <div id="products-list" class="products-grid"></div>`;
   const hadSavedFilters = restoreFilters(brandId);
@@ -3280,9 +3278,13 @@ function buildCategoryFilters(products) {
 }
 
 function clearFilters() {
-  const s = document.getElementById('product-search'); if (s) s.value = '';
+  for (const id of ['product-search','price-min','price-max']) {
+    const field = document.getElementById(id); if(field) field.value = '';
+  }
+  const sort = document.getElementById('product-sort'); if(sort) sort.value = 'ref';
   activeCollections = new Set(['__all__']);
-  document.querySelectorAll('.col-filter').forEach(b => b.classList.toggle('active', b.dataset.col === '__all__'));
+  activeCategories = new Set(['__all__']);
+  document.querySelectorAll('.col-filter').forEach(b => b.classList.toggle('active', (b.dataset.col || b.dataset.cat) === '__all__'));
   applyProductFilters();
 }
 
@@ -3309,6 +3311,8 @@ function applyProductFilters() {
     if (sortVal === 'newest') return new Date(b.created_at||0) - new Date(a.created_at||0);
     return (a.reference||'').localeCompare(b.reference||''); // default: ref A-Z
   });
+  const counter = document.getElementById('v45-product-count');
+  if (counter) counter.textContent = t('ux_product_count', filtered.length);
   renderProductsList(filtered);
   if (currentBrand) saveFilters(currentBrand.id);
 }
@@ -3581,8 +3585,8 @@ let moqBlocked = false;
       }
       moqWarnHtml = `<div style="padding:10px 0 4px">${bars.join('')}</div>`;
     }
-    return `<div style="margin-bottom:24px">
-      <div style="font-family:var(--dot),monospace;font-size:13px;color:var(--accent);margin-bottom:10px;letter-spacing:.04em">${esc(lines[0].brand_name)}</div><div style="font-size:11px;color:var(--soft);margin-bottom:10px">${new Set(lines.map(l => l.reference || l.product_id)).size} ${esc(t('references_label'))} · ${brandQty} ${esc(t('pieces_label'))} · ${fmtPrice(brandTotal)} ${esc(t('excl_vat_label'))}<br>${esc(quantityMinimumLabel(brand))} ✓${brand?.payment_terms ? '<br>' + esc(brand.payment_terms) : ''}${brand?.delivery_terms ? '<br>' + esc(brand.delivery_terms) : ''}</div>
+    return `<div class="v45-cart-brand">
+      <div class="v45-cart-brand-title">${esc(lines[0].brand_name)}</div><div style="font-size:11px;color:var(--soft);margin-bottom:10px">${new Set(lines.map(l => l.reference || l.product_id)).size} ${esc(t('references_label'))} · ${brandQty} ${esc(t('pieces_label'))} · ${fmtPrice(brandTotal)} ${esc(t('excl_vat_label'))}<br>${esc(quantityMinimumLabel(brand))}${brand?.payment_terms ? '<br>' + esc(brand.payment_terms) : ''}${brand?.delivery_terms ? '<br>' + esc(brand.delivery_terms) : ''}</div>
       ${lines.map((l, li) => {
         const noteKey = Object.keys(cart).find(k => cart[k] === l) || '';
         const safeNoteKey = noteKey.replace(/[^a-zA-Z0-9]/g,'_');
@@ -3599,13 +3603,13 @@ let moqBlocked = false;
           <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px">
             <button data-cart-remove="${esc(noteKey)}" title="${t('remove_item')||'Retirer'}" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0;line-height:1;align-self:flex-end">✕</button>
             <div class="qty-row"><button type="button" class="qty-btn" data-cart-step="${esc(noteKey)}" data-delta="-1" aria-label="${esc(t('qty_decrease_label'))}">−</button><input type="number" min="0" max="9999" step="1" inputmode="numeric" data-cart-input="${esc(noteKey)}" value="${l.qty}" aria-label="${esc(t('qty_label'))}" style="width:48px;min-height:36px;background:var(--dark);color:var(--white);border:1px solid var(--border);text-align:center"><button type="button" class="qty-btn" data-cart-step="${esc(noteKey)}" data-delta="1" aria-label="${esc(t('qty_increase_label'))}">+</button></div>
-            <div style="font-size:13px;font-weight:700;font-family:var(--dot),monospace;color:var(--accent)">${fmtPrice(l.qty * parseFloat(l.price||0))}</div>
+            <div style="font-size:13px;font-weight:700;font-family:var(--dot),monospace;color:var(--accent)">${Number.isFinite(Number(l.price))&&Number(l.price)>0?fmtPrice(l.qty * Number(l.price)):esc(t('price_on_request'))}</div>
             ${l.price_retail > 0 ? `<div style="font-size:10px;font-family:'Plex Mono','Space Mono',monospace;color:var(--muted)">${esc(t('retail_label'))} ${fmtPrice(l.price_retail)}</div>` : ''}
           </div>
         </div>
         </div>`;
       }).join('')}
-      <div style="text-align:right;font-size:12px;font-weight:700;margin-top:8px;font-family:'Plex Mono','Space Mono',monospace">${t('cart_subtotal')} ${fmtPrice(brandTotal)}</div>
+      <div class="v45-brand-subtotal">${esc(t(lines.some(l=>!Number.isFinite(Number(l.price))||Number(l.price)<=0)?'ux_partial_budget':'cart_subtotal'))} ${fmtPrice(lines.filter(l=>Number.isFinite(Number(l.price))&&Number(l.price)>0).reduce((sum,l)=>sum+Number(l.qty||0)*Number(l.price),0))}</div>
       ${moqWarnHtml}
     </div>`;
   }).join('');
