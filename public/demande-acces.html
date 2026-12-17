@@ -137,14 +137,16 @@
 
     <div class="row">
       <div class="field">
-        <label id="t-label-instagram">Instagram <span class="required">*</span></label>
-        <input id="f-instagram" type="text" autocomplete="off" required>
+        <label id="t-label-instagram" for="f-instagram">Instagram</label>
+        <input id="f-instagram" type="text" autocomplete="off" aria-describedby="t-presence-help">
       </div>
       <div class="field">
-        <label id="t-label-website">Website <span class="required">*</span></label>
-        <input id="f-website" type="url" autocomplete="url" required>
+        <label id="t-label-website" for="f-website">Website</label>
+        <input id="f-website" type="text" inputmode="url" autocomplete="url" aria-describedby="t-presence-help">
       </div>
     </div>
+
+    <p id="t-presence-help" style="font-size:12px;margin:0 0 16px;color:var(--muted)">Indiquez au moins le site internet ou le compte Instagram de votre boutique.</p>
 
     <button type="button" class="toggle-link" id="t-extra-toggle" onclick="toggleExtraFields()">+ Informations complémentaires (optionnel)</button>
 
@@ -450,6 +452,7 @@ const COUNTRIES = {
   th: { France:'ฝรั่งเศส', Belgium:'เบลเยียม', Switzerland:'สวิตเซอร์แลนด์', Luxembourg:'ลักเซมเบิร์ก', Germany:'เยอรมนี', Italy:'อิตาลี', Spain:'สเปน', UnitedKingdom:'สหราชอาณาจักร', UnitedStates:'สหรัฐอเมริกา', Canada:'แคนาดา', Japan:'ญี่ปุ่น', SouthKorea:'เกาหลีใต้', Other:'อื่น ๆ' }
 };
 
+const presenceHelp = {fr:'Indiquez au moins le site internet ou le compte Instagram de votre boutique.',en:'Enter at least your store website or Instagram account.',it:'Indica almeno il sito web o il profilo Instagram del negozio.',es:'Indica al menos la web o la cuenta de Instagram de tu tienda.',de:'Gib mindestens die Website oder das Instagram-Konto deines Geschäfts an.',zh:'请至少填写店铺网站或 Instagram 账号。',ja:'店舗のウェブサイトまたはInstagramアカウントを少なくとも一つ入力してください。',ko:'매장 웹사이트 또는 인스타그램 계정 중 하나 이상을 입력해 주세요.',th:'กรอกเว็บไซต์หรือบัญชี Instagram ของร้านค้าอย่างน้อยหนึ่งรายการ'};
 function applyLang() {
   document.documentElement.lang = lang;
   const sel = document.getElementById('lang-toggle'); if (sel && sel.value !== lang) sel.value = lang;
@@ -463,9 +466,10 @@ function applyLang() {
   document.getElementById('t-label-email').innerHTML = t('label_email') + req;
   document.getElementById('t-label-phone').textContent = t('label_phone');
   document.getElementById('t-label-country').textContent = t('label_country');
-  document.getElementById('t-label-instagram').innerHTML = t('label_instagram') + req;
+  document.getElementById('t-label-instagram').textContent = t('label_instagram');
+  document.getElementById('t-presence-help').textContent = presenceHelp[lang] || presenceHelp.en;
   document.getElementById('f-instagram').placeholder = t('placeholder_instagram');
-  document.getElementById('t-label-website').innerHTML = t('label_website') + req;
+  document.getElementById('t-label-website').textContent = t('label_website');
   document.getElementById('f-website').placeholder = t('placeholder_website');
   document.getElementById('t-label-message').textContent = t('label_message');
   document.getElementById('t-extra-toggle').textContent = t('extra_toggle');
@@ -521,13 +525,18 @@ async function submitForm() {
   const btn       = document.getElementById('submit-btn');
 
   errEl.style.display = 'none';
-  if (!lastName || !firstName || !company || !email || !instagram || !website) {
+  if (!lastName || !firstName || !company || !email) {
     errEl.textContent = t('err_required');
     errEl.style.display = 'block';
     return;
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errEl.textContent = t('err_email');
+    errEl.style.display = 'block';
+    return;
+  }
+  if (!instagram && !website) {
+    errEl.textContent = presenceHelp[lang] || presenceHelp.en;
     errEl.style.display = 'block';
     return;
   }

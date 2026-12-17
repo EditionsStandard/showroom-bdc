@@ -1,13 +1,14 @@
 'use strict';
 // Synthetic browser fixtures only: no backend, real buyer, notification or email.
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {browserType,profiles,contextOptions}=require('./buyer-browser-profiles.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..');
 (async()=>{
-  const browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
+  const browser=await browserType.launch({headless:true,...(process.env.CHROME_EXECUTABLE?{executablePath:process.env.CHROME_EXECUTABLE}:{})});
   try {
-    for(const width of [360,1440])for(const lang of ['fr','en']) {
-      const context=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block'}),page=await context.newPage(),errors=[];
+    for(const profile of profiles)for(const lang of ['fr','en']) {
+       const {name}=profile;
+      const context=await browser.newContext(contextOptions(profile)),page=await context.newPage(),errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.addInitScript(lang=>localStorage.setItem('portal_lang',lang),lang);
       let pendingMode='http',ordersMode='ok',messageMode='ok',threadMode='ok';
@@ -23,6 +24,7 @@ const root=path.resolve(__dirname,'..');
         if(url.pathname==='/logo.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(root+'/public/logo.svg','utf8')});
         if(url.pathname==='/api/portal/me')return send({id:'synthetic-buyer',email:'synthetic@example.test',name:'Synthetic buyer',company:'Synthetic shop',country:'FR'});
         if(url.pathname==='/api/portal/brands')return send([]);
+        if(url.pathname==='/api/portal/brands/synthetic-navigation/products')return send({error:'Synthetic collection unavailable'},404);
         if(url.pathname==='/api/portal/cart')return send({});
         if(url.pathname==='/api/portal/pending-selections'){
           pendingCount++;
@@ -99,7 +101,7 @@ const root=path.resolve(__dirname,'..');
       orderNumber='NEW-ORDER';await page.evaluate(()=>loadDashboard());
       await heldOrder();await page.evaluate(()=>window.oldDashboardLoad);
       assert.match(await page.locator('#dash-orders').innerText(),/NEW-ORDER/);assert.doesNotMatch(await page.locator('#dash-orders').innerText(),/STALE-ORDER/);
-      if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-${width}-${lang}.png`)});}
+      if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-${name}-${lang}.png`)});}
       await page.evaluate(()=>{openChatWidget();stopPmsgPolling();});
       await page.locator('#pmsg-input').fill('Preserved draft <img src=x>');await page.locator('#pmsg-subject').fill('Synthetic subject');
       await page.evaluate(attachment=>{_pmsgPendingAttachment=attachment;renderPmsgAttachPreview();},attachment);
@@ -126,7 +128,7 @@ const root=path.resolve(__dirname,'..');
         await page.waitForFunction(()=>!document.getElementById('pmsg-send-retry').hidden);
         assert.equal(postCount,previous+1,'reviewing conversation is GET only');
         if(mode==='lost')assert.match(await page.locator('#pmsg-thread').innerText(),/Ambiguous lost/);
-        if(process.env.SCREENSHOT_DIR&&mode==='lost')await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-message-review-${width}-${lang}.png`)});
+        if(process.env.SCREENSHOT_DIR&&mode==='lost')await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-message-review-${name}-${lang}.png`)});
         messageMode='ok';await page.locator('#pmsg-send-retry').click();
         await page.waitForFunction(()=>document.getElementById('pmsg-input').value==='');assert.equal(postCount,previous+2);
       }
@@ -136,9 +138,29 @@ const root=path.resolve(__dirname,'..');
       while(!heldPost)await new Promise(resolve=>setTimeout(resolve,5));
       assert.equal(postCount,previous+1);await heldPost();await page.evaluate(()=>Promise.all([window.firstMessage,window.secondMessage]));
       assert.equal(postCount,previous+1,'concurrent sends must be serialized');
+      // Buyer UX regression: localized navigation, persistent cart access, collection hierarchy.
+      await page.evaluate(()=>{closeChatWidget();showView('dashboard');});
+      assert.equal(await page.locator('#mn-catalog').textContent().then(s=>s.trim()),lang==='fr'?'Catalogue':'Catalog');
+      assert.equal(await page.locator('#mn-cart').getAttribute('aria-label'),lang==='fr'?'Ma sélection':'My selection');
+      assert.equal(await page.evaluate(()=>!!(document.querySelector('#dash-brands').compareDocumentPosition(document.querySelector('#dash-orders')) & Node.DOCUMENT_POSITION_FOLLOWING)),true,'collections must precede recent orders');
+      const vw=await page.evaluate(()=>innerWidth);
+       if(vw<=640)await page.locator('#mn-cart').click();
+       else if(vw<=900){await page.locator('.user-btn').click();await page.locator('#dd-cart').click();}
+       else await page.locator('#nav-cart').click();
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-cart')).display!=='none'&&getComputedStyle(document.getElementById('view-dashboard')).display==='none');
+      await page.evaluate(()=>showView('shortlist'));
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none');
+      await page.evaluate(()=>openBrand('synthetic-navigation'));
+      assert.equal(await page.locator('#view-shortlist').isVisible(),false,'direct collection navigation must hide shortlist');
+      assert.equal(await page.locator('#view-catalog').isVisible(),true);
+      assert.equal(await page.locator('#mn-catalog').evaluate(el=>el.classList.contains('active')),true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
+      await page.evaluate(()=>showView('dashboard'));
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-catalog')).display==='none');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'dashboard horizontal overflow');
+      if(process.env.SCREENSHOT_DIR)await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,`buyer-dashboard-final-${name}-${lang}.png`)});
       assert.deepEqual(errors,[]);
-      console.log(`PASS buyer dashboard partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${width}px ${lang}`);
+      console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${name} ${lang}`);
       await context.close();
     }
   }finally{await browser.close();}

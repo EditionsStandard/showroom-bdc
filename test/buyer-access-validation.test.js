@@ -19,10 +19,13 @@ test('instagram: compte, arobase ou URL du profil seulement', () => {
   }
 });
 
-test('une demande publique exige une boutique, un website et un Instagram', () => {
+test('une demande publique exige une boutique et au moins un lien professionnel valide', () => {
   const good = { company:'Sample Boutique', website:'sample.fr', instagram:'@sampleboutique' };
   assert.equal(validateBuyerAccessRequest(good).ok, true);
-  for (const key of ['company','website','instagram']) {
-    assert.equal(validateBuyerAccessRequest({ ...good, [key]: '' }).ok, false, key);
-  }
+  assert.deepEqual(validateBuyerAccessRequest({...good, instagram:''}), {ok:true,company:'Sample Boutique',website:'https://sample.fr/',instagram:''});
+  assert.deepEqual(validateBuyerAccessRequest({...good, website:undefined}), {ok:true,company:'Sample Boutique',website:'',instagram:'sampleboutique'});
+  assert.equal(validateBuyerAccessRequest({...good,website:' ',instagram:''}).ok,false);
+  assert.equal(validateBuyerAccessRequest({...good,company:''}).ok,false);
+  for (const bad of [false,{},'javascript:alert(1)']) assert.equal(validateBuyerAccessRequest({...good,website:bad}).ok,false);
+  assert.equal(validateBuyerAccessRequest({...good,instagram:'bad handle'}).ok,false);
 });
