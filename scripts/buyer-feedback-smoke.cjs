@@ -23,6 +23,7 @@ const root=path.resolve(__dirname,'..');
         if(url.pathname==='/logo.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(root+'/public/logo.svg','utf8')});
         if(url.pathname==='/api/portal/me')return send({id:'synthetic-buyer',email:'synthetic@example.test',name:'Synthetic buyer',company:'Synthetic shop',country:'FR'});
         if(url.pathname==='/api/portal/brands')return send([]);
+        if(url.pathname==='/api/portal/brands/synthetic-navigation/products')return send({error:'Synthetic collection unavailable'},404);
         if(url.pathname==='/api/portal/cart')return send({});
         if(url.pathname==='/api/portal/pending-selections'){
           pendingCount++;
@@ -136,9 +137,22 @@ const root=path.resolve(__dirname,'..');
       while(!heldPost)await new Promise(resolve=>setTimeout(resolve,5));
       assert.equal(postCount,previous+1);await heldPost();await page.evaluate(()=>Promise.all([window.firstMessage,window.secondMessage]));
       assert.equal(postCount,previous+1,'concurrent sends must be serialized');
+      // Buyer UX regression: localized navigation, persistent cart access, collection hierarchy.
+      await page.evaluate(()=>{closeChatWidget();showView('dashboard');});
+      assert.equal(await page.locator('#mn-catalog').textContent().then(s=>s.trim()),lang==='fr'?'Catalogue':'Catalog');
+      assert.equal(await page.locator('#mn-cart').getAttribute('aria-label'),lang==='fr'?'Ma sélection':'My selection');
+      assert.equal(await page.evaluate(()=>!!(document.querySelector('#dash-brands').compareDocumentPosition(document.querySelector('#dash-orders')) & Node.DOCUMENT_POSITION_FOLLOWING)),true,'collections must precede recent orders');
+      await page.locator(width===360?'#mn-cart':'#nav-cart').click();
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-cart')).display!=='none'&&getComputedStyle(document.getElementById('view-dashboard')).display==='none');
+      await page.evaluate(()=>showView('shortlist'));
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none');
+      await page.evaluate(()=>openBrand('synthetic-navigation'));
+      assert.equal(await page.locator('#view-shortlist').isVisible(),false,'direct collection navigation must hide shortlist');
+      assert.equal(await page.locator('#view-catalog').isVisible(),true);
+      assert.equal(await page.locator('#mn-catalog').evaluate(el=>el.classList.contains('active')),true);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'horizontal overflow');
       assert.deepEqual(errors,[]);
-      console.log(`PASS buyer dashboard partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${width}px ${lang}`);
+      console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${width}px ${lang}`);
       await context.close();
     }
   }finally{await browser.close();}
