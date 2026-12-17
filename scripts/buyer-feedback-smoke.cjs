@@ -21,8 +21,9 @@ const root=path.resolve(__dirname,'..');
         const send=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
         if(url.pathname==='/portal')return route.fulfill({contentType:'text/html',body:fs.readFileSync(root+'/public/portal.html','utf8')});
         if(['/countries.js','/ordering-rules.js','/buyer-tools.js','/buyer-email-preferences.js','/buyer-cart-client.js','/buyer-cart-portal.js'].includes(url.pathname))return route.fulfill({contentType:'application/javascript',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
-        if(['/es-brand-theme.css','/fonts/brand.css'].includes(url.pathname))return route.fulfill({contentType:'text/css',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
+        if(['/es-brand-theme.css','/buyer-v45.css','/fonts/brand.css'].includes(url.pathname))return route.fulfill({contentType:'text/css',body:fs.readFileSync(root+'/public'+url.pathname,'utf8')});
         if(/^\/fonts\/ibm-plex-mono-[a-z0-9-]+\.woff2$/.test(url.pathname))return route.fulfill({contentType:'font/woff2',body:fs.readFileSync(root+'/public'+url.pathname)});
+        if(url.pathname==='/buyer-v45-wordmark.png')return route.fulfill({contentType:'image/png',body:fs.readFileSync(root+'/public/buyer-v45-wordmark.png')});
         if(url.pathname==='/logo.svg')return route.fulfill({contentType:'image/svg+xml',body:fs.readFileSync(root+'/public/logo.svg','utf8')});
         if(url.pathname==='/api/portal/me')return send({id:'synthetic-buyer',email:'synthetic@example.test',name:'Synthetic buyer',company:'Synthetic shop',country:'FR'});
         if(url.pathname==='/api/portal/brands')return send([]);
@@ -151,8 +152,10 @@ const root=path.resolve(__dirname,'..');
        else if(vw<=900){await page.locator('.user-btn').click();await page.locator('#dd-cart').click();}
        else await page.locator('#nav-cart').click();
       await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-cart')).display!=='none'&&getComputedStyle(document.getElementById('view-dashboard')).display==='none');
-      await page.evaluate(()=>showView('shortlist'));
-      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none');
+      // Repeated and rapid navigation must never leave a stale delayed hide.
+      await page.evaluate(()=>{showView('shortlist');showView('cart');showView('shortlist');});
+      await page.waitForFunction(()=>getComputedStyle(document.getElementById('view-shortlist')).display!=='none'&&getComputedStyle(document.getElementById('view-cart')).display==='none');
+      assert.equal(await page.evaluate(()=>[...document.querySelectorAll('.view-section')].filter(el=>getComputedStyle(el).display!=='none').map(el=>el.id).join(',')),'view-shortlist');
       await page.evaluate(()=>openBrand('synthetic-navigation'));
       assert.equal(await page.locator('#view-shortlist').isVisible(),false,'direct collection navigation must hide shortlist');
       assert.equal(await page.locator('#view-catalog').isVisible(),true);

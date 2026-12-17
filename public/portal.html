@@ -182,7 +182,7 @@
     .chat-panel { bottom: calc(66px + env(safe-area-inset-bottom)); }
     body.cart-bar-open .chat-panel { bottom: calc(128px + env(safe-area-inset-bottom)); }
   }
-  .chat-fab { width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: #111; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .chat-fab { width: 52px; height: 52px; border-radius: 50%; background:var(--accent);color:var(--black); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
   .chat-fab svg { width: 22px; height: 22px; }
   .chat-fab .chat-fab-badge { position: absolute; top: -4px; right: -4px; background: #e0703a; color: #fff; font-size: 10px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--black); }
   .chat-panel { display: none; flex-direction: column; width: 320px; max-width: calc(100vw - 32px); height: 440px; max-height: calc(100vh - 100px); background: var(--dark); border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(0,0,0,.45); }
@@ -461,7 +461,7 @@
   }
   .pres-exit {
     position: fixed; top: 10px; right: 12px; z-index: var(--z-top);
-    background: var(--accent); border: none; color: #111;
+    background:var(--accent);border: none; color:var(--black);
     border-radius: 0; padding: 8px 16px; font-size: 11px;
     cursor: pointer; font-family: 'Plex Mono', 'Space Mono', monospace;
     letter-spacing: .06em; font-weight: 700; display: none;
@@ -791,7 +791,7 @@
     backdrop-filter: blur(4px); transition: background .15s, color .15s, border-color .15s;
     display: none;
   }
-  .compare-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+  .compare-btn.active { background:var(--accent);color:var(--black); border-color: var(--accent); }
   body:not(.presentation-mode) .compare-btn { display: block; }
   /* Sur une carte produit, le bouton "Comparer" occupe le coin haut-gauche :
      on décale la pastille NEW juste en dessous pour éviter le chevauchement.
@@ -816,7 +816,7 @@
   .compare-bar-chip button:hover { color: #fff; }
   .compare-bar-actions { display: flex; gap: 8px; flex-shrink: 0; }
   .compare-bar-actions button { padding: 8px 14px; font-size: 12px; font-family: 'Plex Mono', 'Space Mono', monospace; border-radius: 0; cursor: pointer; border: none; font-weight: 700; }
-  .btn-compare-go { background: var(--accent); color: #111; }
+  .btn-compare-go { background:var(--accent);color:var(--black); }
   .btn-compare-clear { background: #2a2a2a; color: #aaa; border: 1px solid #333 !important; }
   /* Cibles tactiles 44px sur mobile (barre comparateur) */
   @media (max-width: 640px) {
@@ -1494,11 +1494,12 @@ function applyLang() {
 }
 </script>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/buyer-v45.css?v=20261217-1">
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar"><div class="sidebar-inner">
-    <a class="sidebar-logo-link" onclick="showView('dashboard')" title="Accueil"><img src="/logo.svg" alt="Editions Standard"></a>
+    <a class="sidebar-logo-link" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="showView('dashboard')" title="Accueil" aria-label="Éditions Standard — Home"><span class="v45-wordmark" aria-hidden="true"></span></a>
     <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" class="acct-switcher" id="acct-switcher" onclick="toggleAcctSwitcher()">
       <div class="user-avatar" id="sw-avatar">?</div>
       <div class="id"><div class="nm" id="sw-name">Mon espace</div><div class="co" id="sw-company"></div></div>
@@ -1522,7 +1523,7 @@ function applyLang() {
 
   <div class="main-col">
     <div class="topbar">
-      <a class="topbar-logo-link" onclick="showView('dashboard')" title="Accueil"><img src="/logo.svg" alt="Editions Standard"></a>
+      <a class="topbar-logo-link" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" onclick="showView('dashboard')" title="Accueil" aria-label="Éditions Standard — Home"><span class="v45-wordmark" aria-hidden="true"></span></a>
       <select id="currency-select" onchange="_currencyManual=true;changeCurrency(this.value)" style="display:none;appearance:none;-webkit-appearance:none;background:none;border:none;outline:none;border-radius:0;padding:5px 4px;cursor:pointer;color:var(--soft);font-size:11px;font-weight:700;font-family:inherit;letter-spacing:.08em;text-transform:uppercase"></select>
       <select id="lang-select" onchange="setLang(this.value)" title="Langue / Language" aria-label="Langue"
         style="background:none;border:none;border-radius:0;padding:6px 4px;cursor:pointer;color:var(--soft);font-size:11px;font-weight:700;font-family:inherit;letter-spacing:.08em;text-transform:uppercase;flex-shrink:0;margin-right:8px">
@@ -1538,7 +1539,7 @@ function applyLang() {
       </select>
       <div class="notif-menu" id="notif-menu">
         <button class="notif-btn" onclick="toggleNotifMenu()" title="Notifications" aria-label="Notifications">
-          🔔<span id="notif-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--accent);color:#111;font-size:9px;font-weight:700;border-radius:0;padding:1px 5px;min-width:14px;text-align:center;line-height:1.4"></span>
+          🔔<span id="notif-badge" style="display:none;position:absolute;top:2px;right:2px;background:var(--accent);color:var(--black);font-size:9px;font-weight:700;border-radius:0;padding:1px 5px;min-width:14px;text-align:center;line-height:1.4"></span>
         </button>
         <div class="notif-dropdown" id="notif-dropdown">
           <div class="notif-dropdown-header">
@@ -1575,16 +1576,16 @@ function applyLang() {
 
     <div class="wrap">
   <div id="view-dashboard" class="view-section" style="opacity:1">
-    <h2 class="section-title" id="dash-hello">Bonjour</h2>
-    <div id="dash-next-action" role="status" aria-live="polite" class="panel" style="background:rgba(204,235,60,.06);padding:16px 20px;margin-bottom:26px;font-family:'Plex Mono','Space Mono',monospace;font-size:13px;letter-spacing:.02em"></div>
+    <header class="v45-buyer-lead">
+      <div><p class="v45-kicker">PRIVATE SHOWROOM</p><h2 class="section-title" id="dash-hello">Bonjour</h2></div>
+      <button type="button" class="btn btn-primary" onclick="showView('catalog')" data-t="dash_view_catalog">Découvrir les collections</button>
+    </header>
+    <div id="dash-next-action" role="status" aria-live="polite" class="panel v45-action-panel"></div>
     <div id="dash-pending-wrap" style="margin-bottom:26px;display:none">
       <div class="dash-block-title" data-t="dash_pending">Sélections en attente</div>
       <div id="dash-pending" aria-live="polite"></div>
     </div>
-    <div style="margin:0 0 26px">
-      <div class="dash-block-title" data-t="dash_brands">Marques</div>
-      <div id="dash-brands" class="brand-grid"></div>
-    </div>
+    <section class="v45-collections"><div class="dash-block-title" data-t="dash_brands">Marques</div><div id="dash-brands" class="brand-grid"></div></section>
       <div class="panel dash-info-grid" style="margin-bottom:26px">
       <div class="c2"></div>
       <div class="dash-info-col">
@@ -1785,7 +1786,7 @@ function applyLang() {
   </div>
 
   <div id="view-success" style="display:none;text-align:center;padding:60px 20px;max-width:560px;margin:0 auto">
-    <div class="success-check" style="font-size:48px;width:80px;height:80px;border-radius:50%;background:rgba(204,235,60,.12);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;color:var(--accent)">✓</div>
+    <div class="success-check" style="font-size:48px;width:80px;height:80px;border-radius:50%;background:rgba(var(--es-accent-rgb),.12);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;color:var(--accent)">✓</div>
     <h2 class="section-title" style="text-align:center;margin-bottom:8px" data-t="success_title">Proposition de commande reçue</h2>
     <p style="color:var(--soft);font-size:13px;margin-bottom:24px" data-t="success_subtitle">Retrouvez vos propositions et leurs PDF dans « Mes commandes ». La confirmation écrite de la marque reste nécessaire.</p>
     <div id="success-detail" class="msg" style="text-align:left;margin-bottom:32px"></div>
@@ -1869,7 +1870,7 @@ function applyLang() {
     </div>
     <div style="display:flex;gap:10px;justify-content:flex-end">
       <button onclick="document.getElementById('modal-appt').classList.remove('open')" style="padding:10px 12px;border-radius:0;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:11px;font-family:inherit;letter-spacing:.1em;text-transform:uppercase">Annuler</button>
-      <button onclick="submitAppt()" style="padding:10px 22px;border-radius: 0;border:none;background:var(--accent);color:#111;font-weight:700;cursor:pointer;font-size:13px;font-family:var(--dot),monospace;letter-spacing:.04em" data-t="appt_send">Confirmer</button>
+      <button onclick="submitAppt()" style="padding:10px 22px;border-radius: 0;border:none;background:var(--accent);color:var(--black);font-weight:700;cursor:pointer;font-size:13px;font-family:var(--dot),monospace;letter-spacing:.04em" data-t="appt_send">Confirmer</button>
     </div>
   </div>
 </div>
@@ -2512,13 +2513,10 @@ function showView(view, _fromPop) {
   ['dashboard','catalog','cart','orders','account','favs','shortlist'].forEach(v => {
     const el = document.getElementById('view-' + v);
     if (!el) return;
-    if (v === view) {
-      el.style.display = 'block';
-      requestAnimationFrame(() => { el.style.opacity = '1'; });
-    } else {
-      el.style.opacity = '0';
-      setTimeout(() => { if (el.style.opacity === '0') el.style.display = 'none'; }, 180);
-    }
+    // Commit visibility synchronously: delayed hiding could win against a later
+    // navigation on WebKit, leaving the newly selected section invisible.
+    el.style.display = v === view ? 'block' : 'none';
+    el.style.opacity = v === view ? '1' : '0';
   });
   document.getElementById('view-success').style.display = 'none';
   document.getElementById('nav-dashboard')?.classList.toggle('active', view === 'dashboard');
@@ -2580,7 +2578,7 @@ async function loadPortalMessages() {
         if (dayKey !== lastDay) { html += `<div class="msg-day-sep">${msgDayLabel(dt)}</div>`; lastDay = dayKey; }
         const when = dt.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
         html += `<div class="msg-row" style="justify-content:${mine?'flex-end':'flex-start'}">
-          <div class="msg-bubble${mine?' mine':''}" style="background:${mine?'var(--accent)':'var(--mid)'};color:${mine?'#111':'var(--white)'}">
+          <div class="msg-bubble${mine?' mine':''}" style="background:${mine?'var(--accent)':'var(--mid)'};color:${mine?'var(--black)':'var(--white)'}">
             ${m.subject ? `<div style="font-weight:700;font-size:11.5px;margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em;opacity:.85">${esc(m.subject)}</div>` : ''}
             ${msgAttachmentHtml(m, mine)}
             ${m.body ? `<div style="white-space:pre-wrap">${esc(m.body)}</div>` : ''}
@@ -3891,7 +3889,7 @@ function renderDashboardResource(kind) {
   if (resource.phase !== 'ready') box.innerHTML = dashboardResourceFeedback(kind,resource.phase === 'error'?'error':'loading');
   else if (kind === 'pending') {
     box.innerHTML = resource.rows.length ? resource.rows.map(s => `
-      <div class="dash-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:rgba(204,235,60,.35)">
+      <div class="dash-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:rgba(var(--es-accent-rgb),.35)">
         <div><strong>${esc(s.brand_name)}</strong> — ${esc(t('pending_sel_pieces', s.piece_count))}</div>
         <a href="/selection/${encodeURIComponent(s.token)}" class="btn-confirm" style="margin:0;width:auto;padding:8px 16px;font-size:12px">${esc(t('pending_sel_cta'))} →</a>
       </div>`).join('') : `<div class="dash-card-empty">${esc(t('dash_pending_none'))}</div>`;
@@ -4000,7 +3998,7 @@ async function loadPendingSelections() {
   if (!Array.isArray(data) || !data.length) { wrap.innerHTML = ''; return; }
   wrap.innerHTML = `<div style="margin-bottom:20px">
     <div style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-bottom:10px">${t('pending_sel_title')}</div>
-    ${data.map(s => `<div style="background:rgba(204,235,60,.06);border:1px solid rgba(204,235,60,.3);border-radius: 0;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    ${data.map(s => `<div style="background:rgba(var(--es-accent-rgb),.06);border:1px solid rgba(var(--es-accent-rgb),.3);border-radius: 0;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
       <div>
         <div style="font-family:'Plex Mono','Space Mono',monospace;font-weight:600;font-size:14px">${esc(s.brand_name)}</div>
         <div style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--soft)">${t('pending_sel_pieces', s.piece_count)}</div>
@@ -5311,7 +5309,7 @@ function syncChatCartOffset() {
   </button>
   <button id="mn-messages" onclick="openChatWidget()" aria-label="Messages" data-ux-aria="chat_title" style="position:relative">
     <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg></span><span data-ux-label="chat_title">Messages</span>
-    <span id="mn-msg-badge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);background:var(--accent);color:#111;font-size:9px;font-weight:700;border-radius:0;padding:1px 5px;min-width:14px;text-align:center;line-height:1.4"></span>
+    <span id="mn-msg-badge" style="display:none;position:absolute;top:4px;right:calc(50% - 20px);background:var(--accent);color:var(--black);font-size:9px;font-weight:700;border-radius:0;padding:1px 5px;min-width:14px;text-align:center;line-height:1.4"></span>
   </button>
   <button id="mn-profile" onclick="showView('account')" aria-label="Mon profil" data-ux-aria="mn_profile">
     <span class="mn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span data-ux-label="mn_profile">Profil</span>
