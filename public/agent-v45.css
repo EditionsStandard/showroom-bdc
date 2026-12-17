@@ -1,0 +1,38 @@
+/* V4.5 Agent: isolated visual layer; existing authentication and scoped APIs. */
+:root{--agent-font:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;--agent-surface:#493A32;--agent-active:#B8D3E7;--agent-active-ink:#33251F}
+:root[data-theme="light"]{--black:#F8F6F2;--dark:#FFFEFA;--mid:#EEEAE3;--ink:#33251F;--white:#33251F;--muted:#6D625A;--line:#88796D;--line-soft:#E4DED5;--agent-surface:#EEEAE3;--agent-active:#DCE9F1;--agent-active-ink:#33251F}
+body{max-width:440px;padding:64px 24px;letter-spacing:0;font-family:var(--agent-font)}
+body.agent-authenticated{max-width:1440px;padding:36px clamp(20px,4vw,64px) 60px}
+.agent-wordmark{display:block;width:182px;max-width:100%;aspect-ratio:320/42;background:var(--ink);-webkit-mask:url("/buyer-v45-wordmark.png") center/contain no-repeat;mask:url("/buyer-v45-wordmark.png") center/contain no-repeat}
+.logo-area .agent-wordmark{margin:0 auto 24px;width:210px}
+.logo-area h1{font-family:var(--agent-font);font-size:25px;letter-spacing:-.03em;text-transform:none;font-weight:550}
+label{font-size:13px;letter-spacing:0;text-transform:none}
+input{border:1px solid var(--line);border-radius:11px;background:var(--dark);padding:13px;font-size:16px;letter-spacing:0}
+.btn{background:var(--ink);color:var(--black);border:0;border-radius:999px;min-height:48px;letter-spacing:0;font-size:14px;text-transform:none;font-weight:600}
+.btn:hover:not(:disabled){opacity:.82}
+.header{align-items:center;margin-bottom:42px;gap:12px}
+.agent-header-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.workspace-link,.logout-link{color:var(--ink);text-decoration:underline;text-underline-offset:4px;letter-spacing:0;text-transform:none;font-size:13px;background:none;border:0;cursor:pointer;font-family:inherit;padding:9px 0}
+.agent-intro{margin-bottom:28px}
+.agent-intro h1{font-size:clamp(34px,4vw,54px);font-weight:500;letter-spacing:-.055em;line-height:1.1;margin-bottom:9px}
+.agent-name{color:var(--muted);font-size:15px}
+.section-label{font-family:'Plex Mono',monospace;font-size:10px;letter-spacing:.1em;margin-bottom:12px}
+.agent-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 15px}
+.agent-section-head h2{font-size:23px;font-weight:550;letter-spacing:-.035em}
+.agent-kpis,.agent-priorities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.agent-kpi{min-width:0;background:var(--dark);padding:20px;border-radius:18px;display:flex;flex-direction:column;gap:9px;overflow-wrap:anywhere}
+.agent-kpi span{font-size:13px;color:var(--muted)}
+.agent-kpi strong{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.035em;font-weight:550;font-variant-numeric:tabular-nums}
+.agent-kpi small,.agent-scope-note{font-size:12px;color:var(--muted);line-height:1.5}
+.agent-priority{background:var(--agent-surface)}
+.agent-scope-note{margin-top:14px}
+.agent-state{grid-column:1/-1;background:var(--dark);border-radius:14px;padding:18px;color:var(--muted);font-size:14px}
+#brands-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.brand-row,.brand-row:first-of-type{background:var(--dark);border:0;border-radius:16px;padding:18px;gap:13px;min-width:0;min-height:88px}
+.brand-logo,.brand-logo-ph{border-radius:8px;overflow:hidden}
+.brand-name{font-family:var(--agent-font);font-size:16px;font-weight:550;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.brand-sub{font-size:12px;letter-spacing:0;text-transform:none}
+.empty{grid-column:1/-1;background:var(--dark);border-radius:16px;padding:30px;font-size:14px;letter-spacing:0;text-transform:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:1000px){.agent-kpis,.agent-priorities{grid-template-columns:repeat(2,minmax(0,1fr))}#brands-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){body.agent-authenticated{padding:24px 16px 40px}.header{margin-bottom:28px;align-items:flex-start}.header .agent-wordmark{width:128px;flex-shrink:0;margin-top:8px}.agent-header-actions{gap:4px 10px;justify-content:flex-end}.workspace-link,.logout-link{font-size:12px}.agent-kpi{padding:14px;gap:7px}.agent-kpi strong{font-size:22px}.agent-section-head h2{font-size:20px}#brands-list{grid-template-columns:minmax(0,1fr)}.agent-section-head{align-items:baseline}}
