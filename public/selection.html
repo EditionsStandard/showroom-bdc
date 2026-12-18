@@ -14,7 +14,7 @@
     * { box-sizing: border-box; }
     html, body { margin:0; background:var(--black); color:var(--white); font-family:'Plex Mono','Space Mono',monospace; background-size: 24px 24px; }
     [data-theme="light"] html, [data-theme="light"] body { }
-    .wrap { max-width:760px; margin:0 auto; padding:24px 16px 120px; }
+    .wrap { max-width:760px; margin:0 auto; padding:24px 16px 20px; }
     .head { display:flex; align-items:center; gap:14px; margin-bottom:8px; }
     .head img { height:40px; max-width:120px; object-fit:contain; }
     h1 { font-size:22px; margin:0; }
@@ -40,7 +40,8 @@
     #sig { width:100%; height:140px; background:#fff; border-radius:0; touch-action:none; cursor:crosshair; }
     .sigbar { display:flex; justify-content:space-between; align-items:center; margin:6px 0; }
     .link { color:var(--accent); cursor:pointer; font-size:12px; background:none; border:none; }
-    .bar { position:fixed; bottom:0; left:0; right:0; background:var(--accent); color:#111; display:flex; justify-content:space-between; align-items:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); }
+    body { padding-bottom:var(--action-height,0px); }
+    .bar { z-index:50; position:fixed; bottom:0; left:0; right:0; background:var(--accent); color:#111; display:flex; justify-content:space-between; align-items:center; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); }
     .bar strong { font-size:17px; }
     .bar button { background:#111; color:#fff; border:none; padding:13px 22px; border-radius:0; font-weight:700; cursor:pointer; font-size:14px; font-family:'Plex Mono','Space Mono',monospace; }
     .bar button:disabled { opacity:.5; cursor:not-allowed; }
@@ -114,6 +115,11 @@
     .qty input { height: 44px; font-size: 16px; }
     .bar button { min-height: 44px; }
   }
+    @media(max-width:600px){
+      #bar { flex-direction:column; gap:8px; padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+      #bar > div { width:100%; display:flex; justify-content:space-between; align-items:center; }
+      #bar button { padding:9px 6px; min-width:0; flex:1; font-size:12px; overflow-wrap:anywhere; }
+    }
   </style>
   <script src="/ordering-rules.js"></script>
 <script>
@@ -141,6 +147,10 @@
   </div>
 
 <script>
+const actionBar = document.getElementById('bar');
+new ResizeObserver(() => {
+  document.body.style.setProperty('--action-height', actionBar.offsetHeight+'px');
+}).observe(actionBar);
 const TRANSLATIONS = {
   fr: {
     reference_min: n => `Minimum : ${n} pc(s) par référence`, recommended_order: 'Commande initiale recommandée', minimum_order: 'Minimum de commande', unavailable: 'Indisponible', loading: 'Chargement…',
@@ -171,8 +181,8 @@ const TRANSLATIONS = {
     validating: 'Validation…',
     err_network_confirm: 'Erreur réseau.',
     err_generic: 'Erreur',
-    success_title: 'Sélection confirmée',
-    success_msg: 'Votre sélection a été transmise à la marque. Vous recevrez la confirmation définitive après validation.',
+    success_title: 'Proposition enregistrée',
+    success_msg: 'Votre proposition a été enregistrée. La confirmation écrite de la marque reste nécessaire.',
     success_cta: 'Accéder à mon espace →',
     save_btn: 'Enregistrer', saving: 'Enregistrement…', saved_ok: '✓ Enregistré',
     export_pdf: '⬇ Exporter en PDF',
@@ -206,8 +216,8 @@ const TRANSLATIONS = {
     validating: 'Processing…',
     err_network_confirm: 'Network error.',
     err_generic: 'Error',
-    success_title: 'Selection confirmed',
-    success_msg: 'Your selection has been submitted to the brand. You will receive final confirmation once validated.',
+    success_title: 'Proposal received',
+    success_msg: 'Your proposal has been recorded. Written confirmation from the brand is still required.',
     success_cta: 'Go to my account →',
     save_btn: 'Save', saving: 'Saving…', saved_ok: '✓ Saved',
     export_pdf: '⬇ Export as PDF',
@@ -593,8 +603,8 @@ function initSig() {
   ctx = c.getContext('2d'); ctx.scale(ratio, ratio); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#111';
   let drawing = false;
   const pos = e => { const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
-  const start = e => { drawing = true; drawn = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
-  const move = e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+  const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); drawn = true; e.preventDefault(); };
   const end = () => { drawing = false; };
   c.addEventListener('mousedown', start); c.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
   c.addEventListener('touchstart', start, {passive:false}); c.addEventListener('touchmove', move, {passive:false}); c.addEventListener('touchend', end);

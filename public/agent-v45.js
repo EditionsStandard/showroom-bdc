@@ -9,7 +9,7 @@
  const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=String(value);return el};
  const money=v=>v!==null&&v!==''&&Number.isFinite(Number(v))?new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(v)):'—';
  const num=v=>v!==null&&v!==''&&Number.isFinite(Number(v))?new Intl.NumberFormat('fr-FR').format(Number(v)):'—';
- const statuses={draft:'Brouillon',confirmed:'Reçue',validated:'Validée',in_production:'En production',shipped:'Expédiée',cancelled:'Annulée',archived:'Archivée',sent:'Proposition enregistrée'};
+ const statuses={draft:'Brouillon',confirmed:'Reçue',validated:'Validée par le showroom',in_production:'En production',shipped:'Expédiée',cancelled:'Annulée',archived:'Archivée',sent:'Proposition enregistrée'};
  function panel(title){const el=node('section','agent-panel');el.append(node('h3','',title));return el}
  function row(a,b,c){const el=node('div','agent-list-row'),left=node('div');left.append(node('strong','',a||'—'),node('small','',b||'—'));el.append(left,node('div','agent-row-value',c||'—'));return el}
  function error(el,label){el.replaceChildren(node('h3','',label),node('p','','Données indisponibles. Aucun montant ni résultat ne peut être confirmé.'));const retry=node('button','agent-retry','Réessayer');retry.type='button';retry.addEventListener('click',()=>render(current));el.append(retry)}

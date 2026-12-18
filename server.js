@@ -3584,10 +3584,7 @@ app.put('/api/orders/:id/status', requireRole('owner','agent'), async (req, res)
   } catch(e) { console.error(e); res.status(500).json({ error: "Erreur serveur" }); }
 });
 
-// Signature agent/marque : capture la signature (canvas, comme côté acheteur),
-// passe la commande en « validated » et régénère le PDF avec les DEUX
-// signatures — c'est ce document, envoyé par email à l'acheteur, qui
-// constitue le bon de commande définitif (cf. CGU, art. 4-5).
+// Signature de l’agence. Le statut interne ne prouve pas l’accord de la marque.
 app.post('/api/orders/:id/sign', requireRole('owner','agent'), async (req, res) => {
   try {
     if (!await checkOrderBrandScope(req, res)) return;
@@ -3621,14 +3618,14 @@ app.post('/api/orders/:id/sign', requireRole('owner','agent'), async (req, res) 
       'INSERT INTO order_status_history (id, order_id, old_status, new_status, changed_by) VALUES ($1,$2,$3,$4,$5)',
       [uuidv4(), orderId, oldStatus, 'validated', signedBy]
     ).catch(e => console.error('history insert error:', e.message));
-    await addOrderEvent(orderId, 'validated', `Commande validée et signée par ${signedBy}`, signedBy);
+    await addOrderEvent(orderId, 'validated', `Signature du showroom enregistrée par ${signedBy}`, signedBy);
 
-    // Régénère le PDF (désormais signé des deux parties) et l'envoie à l'acheteur.
+    // Générer la copie avec les signatures disponibles.
     try {
       const pdf = await generateOrderPDF(orderId);
       await sendOrderSignedEmail(orderId, pdf);
     } catch(e) { console.error('signed PDF/email error:', e.message); }
-    notifyOwnerOrder(orderId, 'Commande validée et signée', signedBy).catch(() => {});
+    notifyOwnerOrder(orderId, 'Signature du showroom enregistrée', signedBy).catch(() => {});
 
     res.json({ ok: true });
   } catch(e) { console.error(e); res.status(500).json({ error: 'Erreur serveur' }); }
@@ -3691,13 +3688,13 @@ async function sendOrderStatusEmail(orderId, status) {
   const fromField = fromAddress || 'showroom@editionsstandard.com';
   const isEn = order.buyer_lang === 'en';
   const statusMessages = {
-    validated:     { fr: 'Votre commande a été <strong>validée</strong> par la marque.', en: 'Your order has been <strong>validated</strong> by the brand.' },
+    validated: { fr: 'Le showroom a validé votre dossier. La confirmation écrite de la marque est distincte.', en: 'The showroom has reviewed and approved your order internally. Written confirmation from the brand is separate.' },
     in_production: { fr: 'Votre commande est <strong>en production</strong>.', en: 'Your order is <strong>in production</strong>.' },
     shipped:       { fr: 'Votre commande a été <strong>expédiée</strong>.', en: 'Your order has been <strong>shipped</strong>.' }
   };
   const msg = statusMessages[status]?.[isEn ? 'en' : 'fr'] || '';
   const statusLabels = {
-    validated: isEn ? 'Validated ✓' : 'Validée ✓',
+    validated: isEn ? 'Showroom approval' : 'Validation du showroom',
     in_production: isEn ? 'In production' : 'En production',
     shipped: isEn ? 'Shipped 🚚' : 'Expédiée 🚚'
   };
@@ -3719,7 +3716,7 @@ async function sendOrderStatusEmail(orderId, status) {
   if (error) console.error('[resend] order-status-email:', error.message || error);
 }
 
-// Bon de commande définitif (signé par l'acheteur ET par l'agence/marque) —
+// Copie avec la signature du showroom.
 // envoyé une fois la commande signée côté agence via POST /api/orders/:id/sign.
 // Distinct de sendOrderEmails (proposition initiale, non contractuelle) et de
 // sendOrderStatusEmail (simples notifications de statut, sans pièce jointe).
@@ -3741,7 +3738,7 @@ async function sendOrderSignedEmail(orderId, pdfBuffer) {
   if (!order) return;
   const isEn = order.buyer_lang === 'en';
   const orderNo = order.order_number || orderId.slice(0,8).toUpperCase();
-  const filename = `BonDeCommandeDefinitif-${order.brand_name.replace(/\s/g,'-')}-${orderNo}.pdf`;
+  const filename = `BonDeCommande-${order.brand_name.replace(/\s/g,'-')}-${orderNo}.pdf`;
   const totalStr = Number(order.order_total||0).toFixed(2).replace('.',',') + ' €';
   const resend = newResendClient(resendKey);
   const fromField = fromAddress || 'showroom@editionsstandard.com';
@@ -3752,18 +3749,18 @@ async function sendOrderSignedEmail(orderId, pdfBuffer) {
     ...(showroomEmail ? { replyTo: showroomEmail } : {}), // réponses de l'acheteur → showroom
     ...(showroomEmail && showroomEmail.toLowerCase() !== order.client_email.toLowerCase() ? { bcc: [showroomEmail] } : {}),
     subject: isEn
-      ? `Final signed order — ${order.brand_name} — ${showroomName}${order.buyer_po_number ? ' — PO: '+order.buyer_po_number : ''}`
-      : `Bon de commande définitif signé — ${order.brand_name} — ${showroomName}${order.buyer_po_number ? ' — PO: '+order.buyer_po_number : ''}`,
+      ? `Showroom signature — ${order.brand_name} — ${orderNo}${order.buyer_po_number ? ' — PO: '+order.buyer_po_number : ''}`
+      : `Signature du showroom — ${order.brand_name} — ${orderNo}${order.buyer_po_number ? ' — PO: '+order.buyer_po_number : ''}`,
     attachments: [{ filename, content: pdfBuffer.toString('base64'), contentType: 'application/pdf' }],
     html: emailLayout({ showroomName, brandName: order.brand_name, brandLogo: order.brand_logo || '', content: isEn ? `
       <p>Hello <strong>${escHtml(order.client_name)}</strong>,</p>
-      <p>Good news — your order for <strong>${order.brand_name}</strong> has been <strong>validated and signed by both parties</strong>. It is now firm and final.</p>
-      <p>The final signed purchase order (reference <code>${orderNo}</code>, total ex-VAT: <strong>${totalStr}</strong>) is attached to this email.</p>
+      <p>The showroom has signed the order for <strong>${escHtml(order.brand_name)}</strong>. Written confirmation from the brand is separate.</p>
+      <p>Attached is your copy of order <code>${escHtml(orderNo)}</code> for <strong>${totalStr}</strong> excluding VAT.</p>
       <p style="margin-top:28px">Best regards,<br><strong>${escHtml(agentName || showroomName)}</strong></p>
     ` : `
       <p>Bonjour <strong>${escHtml(order.client_name)}</strong>,</p>
-      <p>Bonne nouvelle — votre commande pour <strong>${order.brand_name}</strong> a été <strong>validée et signée par les deux parties</strong>. Elle est désormais ferme et définitive.</p>
-      <p>Le bon de commande définitif signé (référence <code>${orderNo}</code>, total HT : <strong>${totalStr}</strong>) est joint à cet email.</p>
+      <p>Le showroom a signé le bon de commande pour <strong>${escHtml(order.brand_name)}</strong>. L’accord écrit de la marque fait l’objet d’une confirmation séparée.</p>
+      <p>Vous trouverez en pièce jointe votre exemplaire du bon <code>${escHtml(orderNo)}</code> pour un montant de <strong>${totalStr}</strong> HT.</p>
       <p style="margin-top:28px">Cordialement,<br><strong>${escHtml(agentName || showroomName)}</strong></p>
     ` })
   });
@@ -8794,7 +8791,7 @@ async function sendOrderEmails(orderId, pdfBuffer) {
         ])}
         <table cellpadding="0" cellspacing="0" style="width:100%;background:#fff3f3;border-left:3px solid #e74c3c;border-radius:0 4px 4px 0;margin:20px 0">
           <tr><td style="padding:14px 18px;font-size:13px;color:#555">
-            En attente de votre <strong>contre-signature</strong> pour validation définitive. Le BDC signé par l'acheteur est en pièce jointe.
+            Votre signature est attendue. Le bon signé par l’acheteur est joint. L’accord écrit de la marque est distinct.
           </td></tr>
         </table>
       `

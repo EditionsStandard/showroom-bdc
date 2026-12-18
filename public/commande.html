@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" sizes="192x192" href="/editions-standard-icon-192.png">
 <meta charset="UTF-8">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="/fonts/brand.css">
 <title>Editions Standard B2B Showroom</title>
 <link rel="manifest" href="/manifest.json">
@@ -508,6 +508,8 @@
 })();
 </script>
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
+<link rel="stylesheet" href="/sales-session-v45.css?v=20261217-1">
+<script src="/countries.js"></script>
 </head>
 <body>
 <div class="site-wrap">
@@ -577,10 +579,11 @@
 
 <!-- Bandeau MODE AGENT (visible seulement si agent/owner connecté) -->
 <div id="agent-bar" style="display:none;background:#10243a;color:#cfe3ff;padding:10px 16px;font-size:13px;display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #1d3a5c">
-  <span>👤 <strong>Mode agent<span id="agent-bar-name"></span></strong> — scanne le QR de chaque produit (ou clique « + Référence »). <strong id="agent-ref-count" style="color:var(--accent)">0 référence</strong> dans la sélection.</span>
+  <div class="sales-session-title"><span class="sales-wordmark" role="img" aria-label="Éditions Standard"></span><div><strong>Sales Session<span id="agent-bar-name"></span></strong><div id="agent-ref-count" aria-live="polite">0 référence</div><div id="sales-buyer-current" aria-live="polite"></div></div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <button onclick="togglePresentationMode()" style="background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:0;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">👁 Présenter</button>
-    <button onclick="openAgentSend()" style="background:var(--accent);color:var(--dark);border:none;border-radius:0;padding:8px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">📨 Envoyer à un acheteur</button>
+    <button type="button" class="sales-switch-buyer" onclick="openSalesBuyer()" data-i18n="sales_choose_buyer">Choisir un acheteur</button>
+    <button onclick="openAgentSend()" class="sales-send-action" data-i18n="sales_send_selection">Transmettre une sélection</button>
   </div>
 </div>
 
@@ -592,15 +595,35 @@
 <!-- Toast confirmation d'ajout par QR -->
 <div id="qr-toast" style="display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--dark);padding:12px 20px;border-radius:0;font-weight:700;font-family:'Plex Mono','Space Mono',monospace;font-size:14px;z-index:300;box-shadow:0 4px 20px rgba(0,0,0,.4)"></div>
 
+<!-- Sales Session buyer identity — memory only, independent drafts per tab -->
+<div id="sales-buyer-modal" hidden>
+  <div role="dialog" aria-modal="true" aria-labelledby="sales-buyer-title">
+    <h3 id="sales-buyer-title" data-i18n="sales_choose_buyer">Choisir un acheteur</h3>
+    <p data-i18n="sales_draft_note">Brouillons temporaires dans cet onglet. Ils disparaissent en fermant ou rechargeant la page.</p>
+    <div class="sales-send-field"><label for="sales-buyer-lookup" data-i18n="sales_existing_buyer">Acheteur existant</label><select id="sales-buyer-lookup"></select></div>
+    <p id="sales-lookup-status" role="status"></p>
+    <div class="sales-send-field"><label for="sales-draft-lookup" data-i18n="sales_resume">Reprendre un brouillon</label><select id="sales-draft-lookup"></select></div>
+    <form id="sales-buyer-form">
+      <div class="sales-send-field"><label for="sales-buyer-email">Email *</label><input id="sales-buyer-email" type="email" required autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-company" data-i18n="lbl_company">Boutique</label><input id="sales-buyer-company" autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-name" data-i18n="lbl_name">Nom</label><input id="sales-buyer-name" autocomplete="off"></div>
+      <div class="sales-send-field"><label for="sales-buyer-country" data-i18n="lbl_country">Pays *</label><select id="sales-buyer-country" required></select></div>
+      <p id="sales-buyer-error" role="status"></p>
+      <div class="sales-buyer-actions"><button type="button" onclick="closeSalesBuyer()" data-i18n="sales_cancel">Annuler</button><button type="submit" data-i18n="sales_start">Ouvrir la session</button></div>
+    </form>
+  </div>
+</div>
 <!-- Modal envoi sélection agent -->
-<div id="agent-send-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:16px">
+<div id="agent-send-modal" role="dialog" aria-modal="true" aria-label="Sales selection" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center;padding:16px">
   <div style="background:#141414;border:1px solid #262626;border-radius:0;padding:22px;max-width:420px;width:100%;color:#f5f5f5;font-family:'Plex Mono','Space Mono',monospace">
-    <h3 style="margin:0 0 4px;font-size:17px">Envoyer la sélection</h3>
+    <h3 style="margin:0 0 4px;font-size:17px" data-i18n="sales_send_selection">Transmettre une sélection</h3>
     <p id="agent-send-count" style="margin:0 0 16px;font-size:13px;color:#bdbdbd"></p>
     <div style="margin-bottom:10px"><label style="font-size:12px;color:#bdbdbd;display:block;margin-bottom:4px">Email acheteur *</label><input id="agent-send-email" type="email" placeholder="acheteur@boutique.com" style="width:100%;box-sizing:border-box;background:#1c1c1c;border:1px solid #262626;color:#fff;border-radius:0;padding:10px"></div>
     <div style="margin-bottom:10px"><label style="font-size:12px;color:#bdbdbd;display:block;margin-bottom:4px">Nom de la boutique</label><input id="agent-send-company" type="text" style="width:100%;box-sizing:border-box;background:#1c1c1c;border:1px solid #262626;color:#fff;border-radius:0;padding:10px"></div>
     <div style="margin-bottom:14px"><label style="font-size:12px;color:#bdbdbd;display:block;margin-bottom:4px">Nom du contact</label><input id="agent-send-name" type="text" style="width:100%;box-sizing:border-box;background:#1c1c1c;border:1px solid #262626;color:#fff;border-radius:0;padding:10px"></div>
-    <div id="agent-send-result" style="font-size:13px;margin-bottom:10px"></div>
+    <div class="sales-send-field"><label for="agent-send-country" data-i18n="lbl_country">Pays *</label><select id="agent-send-country" required></select></div>
+    <p class="sales-send-note" data-i18n="sales_country_note">Le pays doit correspondre au compte acheteur qualifié dans le B2B.</p>
+    <div id="agent-send-result" role="status" aria-live="polite" style="font-size:13px;margin-bottom:10px"></div>
     <div style="display:flex;gap:10px">
       <button onclick="closeAgentSend()" style="flex:1;background:transparent;border:1px solid #333;color:#bbb;border-radius:0;padding:11px;cursor:pointer;font-family:inherit">Annuler</button>
       <button id="agent-send-btn" onclick="sendAgentSelectionFromCart()" style="flex:1;background:var(--accent);color:var(--dark);border:none;border-radius:0;padding:11px;font-weight:700;cursor:pointer;font-family:inherit">Envoyer</button>
@@ -623,6 +646,7 @@
   </div>
   <div id="collection-filters" style="display:none;overflow-x:auto;white-space:nowrap;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--dark);-webkit-overflow-scrolling:touch;scrollbar-width:none"></div>
   <div id="category-filters" style="display:none;overflow-x:auto;white-space:nowrap;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--dark);-webkit-overflow-scrolling:touch;scrollbar-width:none"></div>
+  <div class="sales-filter-summary" hidden><span id="sales-product-count" aria-live="polite"></span><button type="button" onclick="resetSalesFilters()" data-i18n="sales_reset">Réinitialiser</button></div>
   <div id="products-container"><div class="loader" data-i18n="loading">Chargement…</div></div>
 </div>
 
@@ -771,7 +795,7 @@
 <div class="cart-bar" id="cart-bar" style="display:none">
   <div class="cart-info">
     <strong id="cart-total">0,00 €</strong>
-    <span id="cart-count">0 article</span>
+    <span id="cart-count">0 article</span><span id="sales-budget-note" aria-live="polite"></span>
   </div>
   <button class="btn-next" id="btn-next" disabled data-i18n="btn_next">Suivant</button>
 </div>
@@ -805,6 +829,7 @@ const TRANSLATIONS = {
     sig_instr:'Signez dans le cadre ci-dessous avec votre doigt ou votre souris.',
     sig_hint:'Signez ici', sig_clear:'✕ Effacer',
     order_warn:"⚠ Cette proposition de commande ne sera <strong style=\"color:var(--white)\">définitive qu'après acceptation de la marque</strong> et signature du bon de commande par les deux parties.",
+    staff_order_unknown:'Confirmation indisponible. Vérifiez les commandes avant de réessayer.',
     btn_sign:'Signer et envoyer la commande',
     btn_next:'Suivant →', btn_recap:'Récapitulatif →', btn_sig:'Signature →',
     sending:'Envoi en cours…',
@@ -866,6 +891,7 @@ const TRANSLATIONS = {
     agent_err_sel_empty: 'Sélection vide.',
     err_generic: 'Erreur',
     agent_send_btn: 'Envoyer',
+    sales_choose_buyer:'Choisir un acheteur',sales_existing_buyer:'Acheteur existant',sales_resume:'Reprendre un brouillon',sales_start:'Ouvrir la session',sales_cancel:'Annuler',sales_draft_note:'Brouillons temporaires dans cet onglet. Ils disparaissent en fermant ou rechargeant la page.',sales_lookup_error:'Liste indisponible. Saisissez les coordonnées manuellement.',sales_lookup_manual:'Saisie manuelle',sales_draft_none:'Choisir un brouillon',sales_no_buyer:'Aucun acheteur sélectionné',sales_buyer_mismatch:'Les coordonnées ne correspondent pas à la session active. Changez de session avant de transmettre.',sales_send_selection:'Transmettre une sélection', sales_country_note:'Le pays doit correspondre au compte acheteur qualifié dans le B2B.',sales_unknown:'Résultat incertain : vérifiez la sélection dans la gestion commerciale avant de réessayer.',sales_saved:'Sélection enregistrée. Envoi du mail demandé, livraison non vérifiée.',sales_reset:'Réinitialiser',sales_ref_count:n=>n+' référence'+(n===1?'':'s'),sales_known:'Sous-total connu HT — prix sur demande exclus',sales_ht:'Wholesale HT',sales_por:'Prix sur demande',sales_ratio:'Coefficient PVC / WSP',sales_review:'Vérifier la sélection',sales_placeholder:'Une référence sans taille reste indicative.',
     agent_sent: (email) => `✓ Sélection envoyée à ${email}.`,
     agent_sent_btn: 'Envoyé ✓',
     agent_err_network: 'Erreur réseau.',
@@ -890,6 +916,7 @@ const TRANSLATIONS = {
     sig_instr:'Sign in the box below with your finger or mouse.',
     sig_hint:'Sign here', sig_clear:'✕ Clear',
     order_warn:'⚠ This order proposal will only be <strong style="color:var(--white)">final after brand acceptance</strong> and signature of the order form by both parties.',
+    staff_order_unknown:'Confirmation unavailable. Check orders before retrying.',
     btn_sign:'Sign and submit order',
     btn_next:'Next →', btn_recap:'Summary →', btn_sig:'Signature →',
     sending:'Sending…',
@@ -951,6 +978,7 @@ const TRANSLATIONS = {
     agent_err_sel_empty: 'Selection is empty.',
     err_generic: 'Error',
     agent_send_btn: 'Send',
+    sales_choose_buyer:'Choose a buyer',sales_existing_buyer:'Existing buyer',sales_resume:'Resume a draft',sales_start:'Open session',sales_cancel:'Cancel',sales_draft_note:'Temporary drafts in this tab only. Closing or reloading the page clears them.',sales_lookup_error:'Buyer list unavailable. Enter details manually.',sales_lookup_manual:'Enter manually',sales_draft_none:'Choose a draft',sales_no_buyer:'No buyer selected',sales_buyer_mismatch:'These details do not match the active session. Switch session before sending.',sales_send_selection:'Share a selection',sales_country_note:'The country must match the qualified buyer account in the B2B.',sales_unknown:'Outcome uncertain: review the selection in sales management before retrying.',sales_saved:'Selection saved. Email requested, delivery not verified.',sales_reset:'Reset',sales_ref_count:n=>n+' reference'+(n===1?'':'s'),sales_known:'Known subtotal excl. VAT — price on request excluded',sales_ht:'Wholesale excl. VAT',sales_por:'Price on request',sales_ratio:'RRP / WSP ratio',sales_review:'Review selection',sales_placeholder:'A reference without size remains indicative.',
     agent_sent: (email) => `✓ Selection sent to ${email}.`,
     agent_sent_btn: 'Sent ✓',
     agent_err_network: 'Network error.',
@@ -1201,7 +1229,7 @@ function setLang(l) {
   // Update btn-next text based on current page
   const bn = document.getElementById('btn-next');
   if (bn) {
-    if (currentPage === 3) bn.textContent = T('btn_sig');
+    if (currentPage === 3) bn.textContent = T(scopedSalesAgent ? 'sales_send_selection' : 'btn_sig');
     else if (currentPage === 2) bn.textContent = T('btn_recap');
     else bn.textContent = T('btn_next');
   }
@@ -1263,6 +1291,7 @@ let sigMode = 'draw'; // 'draw' or 'type'
 
 // ── Cart persistence ──────────────────────────────────
 function saveCart() {
+  if(isAgentMode)return; // Staff drafts are tab-memory only, never shared by brand in localStorage.
   const serializable = {};
   Object.entries(cart).forEach(([k, v]) => {
     serializable[k] = { productId: v.product.id, size: v.size, color: v.color, qty: v.qty };
@@ -1375,12 +1404,12 @@ async function init() {
     // Header (for pages 1-4)
     document.getElementById('brand-name').textContent = brandName;
 
+    await detectAgentMode();
+    if(!isAgentMode && !salesAuthUnknown)restoreCart();
     applyFilters();
     buildCollectionFilters(productsData);
     buildCategoryFilters(productsData);
-    restoreCart();
     updateCartBar();
-    detectAgentMode();
     loadFavorites();
 
     // QR deep-link: ?product=ID → auto-start and scroll to product.
@@ -1405,16 +1434,99 @@ function startSession() {
   document.getElementById('steps-bar').style.display = '';
   document.getElementById('cart-bar').style.display = 'flex';
   goToPage(1);
+  if(isAgentMode&&!salesBuyer)openSalesBuyer();
 }
 
 // ── Mode agent : si un owner/agent/designer est connecté à l'admin ──
-let isAgentMode = false;
+let scopedSalesAgent = false, isAgentMode = false, salesAuthUnknown=false, salesBuyer=null, salesLookupVersion=0, salesBuyerRecords=[], salesSubmitting=false;
+const salesDrafts=new Map();
+const salesEmail=s=>String(s||'').trim().toLowerCase();
+function salesSnapshot(){return Object.fromEntries(Object.entries(cart).map(([k,v])=>[k,{...v}]));}
+function salesDraftKey(email,country){return salesEmail(email)+'|'+country;}
+function salesPreserve(){
+  if(salesBuyer) salesDrafts.set(salesDraftKey(salesBuyer.email,salesBuyer.country),{buyer:{...salesBuyer},cart:salesSnapshot()});
+}
+function salesClearFields(){
+  for(const id of ['c-name','c-email','c-company','c-phone','c-notes','agent-send-email','agent-send-company','agent-send-name','agent-send-country','sig-typed']){const el=document.getElementById(id);if(el)el.value='';}
+  if(sigCtx && sigCanvas) sigCtx.clearRect(0,0,sigCanvas.width,sigCanvas.height);
+  sigEmpty=true;sigDrawing=false;
+  const preview=document.getElementById("sig-typed-preview");
+  preview.textContent="";preview.style.display="none";
+  document.getElementById("btn-sign-confirm").disabled=true;
+  const cb=document.getElementById('cgv-checkbox');if(cb)cb.checked=false;
+}
+function salesApplyBuyer(b){
+  salesPreserve();
+  const key=salesDraftKey(b.email,b.country),saved=salesDrafts.get(key);
+  Object.keys(cart).forEach(k=>delete cart[k]);
+  if(saved)Object.assign(cart,saved.cart);
+  salesBuyer={...b};
+  salesClearFields();
+  for(const [id,value] of [['c-name',b.name],['c-email',b.email],['c-company',b.company],['c-phone',b.phone],['agent-send-name',b.name],['agent-send-email',b.email],['agent-send-company',b.company]])document.getElementById(id).value=value||'';
+  BuyerCountries.fill(document.getElementById('c-country'),b.country,lang);
+  BuyerCountries.fill(document.getElementById('agent-send-country'),b.country,lang);
+  document.getElementById('sales-buyer-current').textContent=(b.company||b.email)+' · '+b.country;
+  closeSalesBuyer();goToPage(1);applyFilters();updateCartBar();maybeAutoAddQrRef();
+}
+function salesFillBuyer(b){
+  for(const [id,value] of [['sales-buyer-email',b.email],['sales-buyer-company',b.company],['sales-buyer-name',b.name]])document.getElementById(id).value=value||'';
+  BuyerCountries.fill(document.getElementById('sales-buyer-country'),BuyerCountries.getCountryCode(b.country)||'',lang);
+}
+async function openSalesBuyer(){
+  if(!isAgentMode||salesSubmitting)return;
+  salesPreserve();salesFillBuyer({});salesBuyerRecords=[];
+  const dialog=document.getElementById('sales-buyer-modal');dialog.hidden=false;
+  document.getElementById('sales-buyer-error').textContent='';
+  const drafts=document.getElementById('sales-draft-lookup');
+  drafts.replaceChildren(new Option(T('sales_draft_none'),''));
+  for(const [key,d] of salesDrafts)drafts.add(new Option((d.buyer.company||d.buyer.email)+' · '+d.buyer.country+' ('+Object.keys(d.cart).length+')',key));
+  const select=document.getElementById('sales-buyer-lookup');select.replaceChildren(new Option(T('sales_lookup_manual'),''));
+  const status=document.getElementById('sales-lookup-status');status.textContent=T('loading');
+  const version=++salesLookupVersion;
+  try{
+    const r=await fetch('/api/buyers',{cache:'no-store'});if(!r.ok)throw Error('lookup');
+    const data=await r.json();if(!Array.isArray(data))throw Error('lookup');
+    if(version!==salesLookupVersion||dialog.hidden)return;
+    salesBuyerRecords=data.filter(b=>b&&typeof b.email==='string'&&b.email);
+    salesBuyerRecords.forEach((b,i)=>select.add(new Option((b.company||b.name||b.email)+' — '+b.email,String(i))));
+    status.textContent='';
+  }catch(e){if(version===salesLookupVersion&&!dialog.hidden)status.textContent=T('sales_lookup_error');}
+}
+function closeSalesBuyer(){salesLookupVersion++;document.getElementById('sales-buyer-modal').hidden=true;salesBuyerRecords=[];document.getElementById('sales-buyer-lookup').replaceChildren();}
+function salesCanEdit(){if(!isAgentMode)return !salesAuthUnknown;if(salesSubmitting)return false;if(salesBuyer)return true;openSalesBuyer();return false;}
+function salesMatches(email,country){return !isAgentMode||(salesBuyer&&salesEmail(email)===salesEmail(salesBuyer.email)&&country===salesBuyer.country);}
+function salesFinish(){
+  if(!isAgentMode)return;
+  if(salesBuyer)salesDrafts.delete(salesDraftKey(salesBuyer.email,salesBuyer.country));
+  salesBuyer=null;Object.keys(cart).forEach(k=>delete cart[k]);
+  salesClearFields();document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');
+}
+document.getElementById('sales-buyer-lookup').addEventListener('change',e=>{if(e.target.value!==''){const b=salesBuyerRecords[Number(e.target.value)];if(b)salesFillBuyer(b);}});
+document.getElementById('sales-draft-lookup').addEventListener('change',e=>{const d=salesDrafts.get(e.target.value);if(d)salesFillBuyer(d.buyer);});
+document.getElementById('sales-buyer-form').addEventListener('submit',e=>{
+  e.preventDefault();if(salesSubmitting)return;
+  const email=salesEmail(document.getElementById('sales-buyer-email').value),country=BuyerCountries.getCountryCode(document.getElementById('sales-buyer-country').value);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!country){document.getElementById('sales-buyer-error').textContent=T('sales_country_note');return;}
+  const existing=salesBuyerRecords.find(b=>salesEmail(b.email)===email);
+  const known=BuyerCountries.getCountryCode(existing?.country);
+  if(known&&known!==country){document.getElementById('sales-buyer-error').textContent=T('sales_buyer_mismatch');return;}
+  salesApplyBuyer({email,country,company:document.getElementById('sales-buyer-company').value.trim(),name:document.getElementById('sales-buyer-name').value.trim(),phone:existing?.phone||''});
+});
+window.addEventListener('beforeunload',e=>{if(isAgentMode&&(Object.keys(cart).length||[...salesDrafts.values()].some(d=>Object.keys(d.cart).length))){e.preventDefault();e.returnValue='';}});
+
 let _pendingQrRef = null; // id produit scanné en attendant la confirmation du mode agent
 async function detectAgentMode() {
   try {
-    const me = await fetch('/api/me').then(r => r.ok ? r.json() : null).catch(() => null);
+    const response=await fetch('/api/me',{cache:'no-store'});
+    if(!response.ok&&![401,403].includes(response.status)){salesAuthUnknown=true;return;}
+    const me=response.ok&&response.headers.get('content-type')?.includes('application/json')?await response.json():null;
     if (me && me.role) {
       isAgentMode = true;
+      scopedSalesAgent = me.role === 'agent';
+      document.body.classList.add('sales-session-mode');
+      document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');
+      document.querySelector('.sales-filter-summary').hidden=false;
+      applyFilters();
       const bar = document.getElementById('agent-bar');
       bar.style.display = 'flex';
       // Identité affichée sur un appareil de vente potentiellement partagé entre
@@ -1426,7 +1538,7 @@ async function detectAgentMode() {
       // on ajoute maintenant la référence en attente.
       maybeAutoAddQrRef();
     }
-  } catch(e) {}
+  } catch(e) {salesAuthUnknown=true;}
 }
 
 // ── Mode présentation (showroom) — déclenché depuis l'agent-bar (mode agent) ──
@@ -1470,7 +1582,7 @@ document.addEventListener('visibilitychange', () => {
 // Appelé à la fois par le handler QR (au chargement) et par detectAgentMode
 // (quand le fetch /api/me se résout) — le premier qui trouve les 2 conditions gagne.
 function maybeAutoAddQrRef() {
-  if (!isAgentMode || !_pendingQrRef) return;
+  if (!isAgentMode || !salesBuyer || !_pendingQrRef) return;
   const pid = _pendingQrRef;
   _pendingQrRef = null;
   addRefIfAbsent(pid);
@@ -1481,6 +1593,7 @@ function maybeAutoAddQrRef() {
 // Ajout idempotent d'une référence (sans taille, sans quantité) : re-scanner
 // le même produit ne le retire pas et n'en crée pas de doublon.
 function addRefIfAbsent(pid) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|—';
   const product = productsData.find(p => p.id === pid);
@@ -1515,12 +1628,18 @@ function showQrToast(msg) {
 function cartToItems() {
   return Object.values(cart)
     .filter(c => c.qty > 0)
-    .map(c => ({ product_id: c.product.id, size: c.size || '', quantity: c.qty }));
+    .map(c => ({ product_id: c.product.id, size: c.size === '—' ? '' : (c.size || ''), variant_color: c.color || '', quantity: c.size === '—' ? 0 : c.qty }));
 }
 function openAgentSend() {
+  if(!salesCanEdit())return;
   const items = cartToItems();
   if (!items.length) { alert(T('agent_err_empty_cart')); return; }
-  document.getElementById('agent-send-count').textContent = T('agent_pieces_selected', items.reduce((s,i)=>s+i.quantity,0));
+  document.getElementById('agent-send-count').textContent = T('sales_ref_count',new Set(items.map(i=>i.product_id)).size)+' · '+T('agent_pieces_selected',items.reduce((s,i)=>s+i.quantity,0));
+  for (const [target,source] of [['agent-send-email','c-email'],['agent-send-name','c-name'],['agent-send-company','c-company']]) {
+    const field=document.getElementById(target); if(!field.value)field.value=document.getElementById(source).value;
+  }
+  const country=document.getElementById('agent-send-country');
+  BuyerCountries.fill(country,country.value || BuyerCountries.getCountryCode(document.getElementById('c-country').value) || '',lang);
   document.getElementById('agent-send-result').innerHTML = '';
   document.getElementById('agent-send-modal').style.display = 'flex';
 }
@@ -1531,11 +1650,15 @@ document.getElementById('agent-send-modal').addEventListener('click', function(e
 async function sendAgentSelectionFromCart() {
   const email = document.getElementById('agent-send-email').value.trim();
   const res = document.getElementById('agent-send-result');
-  if (!email || !email.includes('@')) { res.innerHTML = '<span style="color:#e07a7a">' + T('agent_err_email') + '</span>'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.textContent=T('agent_err_email'); return; }
+  const clientCountry=BuyerCountries.getCountryCode(document.getElementById('agent-send-country').value);
+  if(!clientCountry){res.textContent=T('sales_country_note');return;}
+  if(!salesMatches(email,clientCountry)){res.textContent=T('sales_buyer_mismatch');return;}
   const items = cartToItems();
   if (!items.length) { res.innerHTML = '<span style="color:#e07a7a">' + T('agent_err_sel_empty') + '</span>'; return; }
   const btn = document.getElementById('agent-send-btn');
-  btn.disabled = true; btn.textContent = T('sending');
+  if(btn.disabled)return;
+  btn.disabled = true; btn.textContent = T('sending');salesSubmitting=true;
   try {
     const r = await fetch('/api/brands/' + brandId + '/agent-selection', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1543,32 +1666,37 @@ async function sendAgentSelectionFromCart() {
         client_email: email,
         client_company: document.getElementById('agent-send-company').value.trim(),
         client_name: document.getElementById('agent-send-name').value.trim(),
+        client_country:clientCountry,
         items
       })
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) { res.textContent = d.error || T('err_generic'); res.style.color = '#e07a7a'; btn.disabled = false; btn.textContent = T('agent_send_btn'); return; }
-    res.innerHTML = '<span style="color:#5ec95e">' + T('agent_sent', esc(email)) + '</span>';
+    if (!r.ok || d.ok!==true || !d.token) { res.textContent = r.status>=500 || r.ok ? T('sales_unknown') : (d.error || T('err_generic')); res.style.color = 'var(--soft)'; btn.disabled = false; btn.textContent = T('agent_send_btn'); return; }
+    res.textContent = T('sales_saved'); res.style.color='var(--white)';
+    const review=document.createElement('a');review.href=scopedSalesAgent?'/agent':'/admin';review.textContent=' — '+T('sales_review');review.style.color='inherit';res.append(review);
     btn.textContent = T('agent_sent_btn');
     // Vider le panier après envoi
     Object.keys(cart).forEach(k => delete cart[k]);
-    localStorage.removeItem(CART_KEY);
-    sessionStorage.removeItem(CART_KEY);
+    if(isAgentMode)salesFinish();
+    else {localStorage.removeItem(CART_KEY);sessionStorage.removeItem(CART_KEY);}
     updateCartBar();
     if (typeof applyFilters === 'function') applyFilters(); else renderProducts();
     // Réinitialiser le formulaire d'envoi
     document.getElementById('agent-send-email').value = '';
     document.getElementById('agent-send-name').value = '';
     document.getElementById('agent-send-company').value = '';
+    document.getElementById('agent-send-country').value = '';
     setTimeout(() => { btn.disabled = false; btn.textContent = T('agent_send_btn'); res.innerHTML = ''; }, 4000);
   } catch(e) {
-    res.innerHTML = '<span style="color:#e07a7a">' + T('agent_err_network') + '</span>'; btn.disabled = false; btn.textContent = T('agent_send_btn');
-  }
+    res.textContent=T('sales_unknown');res.style.color='var(--soft)';btn.disabled=false;btn.textContent=T('agent_send_btn');
+  } finally {salesSubmitting=false;}
 }
 
 function changeCurrency(code) {
   selectedCurrency = currenciesData.find(c => c.code === code) || currenciesData[0];
   if (typeof applyFilters === 'function') applyFilters();
+  updateCartBar();
+  if(currentPage===3)renderRecap();
 }
 
 function fmtPrice(amountEur) {
@@ -1642,7 +1770,7 @@ function _origRenderProducts(products) {
 
   container.innerHTML = products.map(p => {
     const sizes = (p.sizes||'').split(',').map(s=>s.trim()).filter(Boolean);
-    const key0 = p.id + '|';
+    let key0 = p.id + '||';
 
     let variants = [];
     try { variants = JSON.parse(p.variants || '[]'); } catch(e) {}
@@ -1658,7 +1786,9 @@ function _origRenderProducts(products) {
     if (variants.length) {
       // Show first variant's images, color buttons below
       // (variants[0].images peut être absent : un variant peut n'avoir qu'une couleur, sans photo)
-      const v0Imgs = Array.isArray(variants[0].images) ? variants[0].images : [];
+      const activeIndex=Math.max(0,variants.findIndex((v,i)=>(v.color||('Coloris '+(i+1)))===selectedVariant[p.id]));
+      selectedVariant[p.id]=variants[activeIndex].color||('Coloris '+(activeIndex+1));
+      const v0Imgs = Array.isArray(variants[activeIndex].images) ? variants[activeIndex].images : [];
       const firstImgs = v0Imgs.length ? v0Imgs : imgs;
       const firstSrc = firstImgs[0] || '';
       const variantsJson = esc(JSON.stringify(variants));
@@ -1668,7 +1798,7 @@ function _origRenderProducts(products) {
         + (firstImgs.length > 1 ? '<span id="pimgbadge_' + p.id + '" style="position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 7px;border-radius:0;pointer-events:none">' + firstImgs.length + ' 📷</span>' : '<span id="pimgbadge_' + p.id + '" style="display:none"></span>')
         + '</div>'
         + '<div class="variant-colors" id="vcolors_' + p.id + '" data-pid="' + p.id + '" data-variants="' + variantsJson + '" style="display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 4px">'
-        + variants.map((v, vi) => '<button class="color-btn' + (vi===0?' active':'') + '" data-vi="' + vi + '" data-pid="' + p.id + '">' + esc(v.color||('Coloris '+(vi+1))) + '</button>').join('')
+        + variants.map((v, vi) => '<button class="color-btn' + (vi===activeIndex?' active':'') + '" data-vi="' + vi + '" data-pid="' + p.id + '">' + esc(v.color||('Coloris '+(vi+1))) + '</button>').join('')
         + '</div>';
     } else if (imgs.length) {
       imgHtml = '<div class="product-img-wrap" style="position:relative">'
@@ -1684,6 +1814,7 @@ function _origRenderProducts(products) {
       selectedVariant[p.id] = variants[0].color || ('Coloris 1');
     }
 
+    key0=p.id+'|'+(selectedVariant[p.id]||'')+'|';
     const sizeRowsHtml = sizes.length > 0
       ? sizes.map(sz => {
           const color = selectedVariant[p.id] || '';
@@ -1705,7 +1836,7 @@ function _origRenderProducts(products) {
         + '<button class="qty-btn" data-pid="' + esc(p.id) + '" data-size="" data-delta="1">+</button>'
         + '</div></div>';
 
-    return '<div class="product-card">'
+    return '<div class="product-card" data-sales-pid="'+esc(p.id)+'">'
       + imgHtml
       + '<div class="product-header">'
       + (p.collection_name ? '<div class="product-collection">' + esc(p.collection_name) + '</div>' : '')
@@ -1714,8 +1845,9 @@ function _origRenderProducts(products) {
       + '<div class="product-tags">'
       + (p.color ? '<span class="tag">🎨 ' + esc(p.color) + '</span>' : '')
       + (p.composition ? '<span class="tag">🧵 ' + esc(p.composition) + '</span>' : '')
-      + (p.price > 0 ? '<span class="tag tag-price">Wholesale ' + fmtPrice(p.price) + '</span>' : '')
+      + (p.price > 0 ? '<span class="tag tag-price">' + T('sales_ht')+' '+fmtPrice(p.price) + '</span>' : '<span class="tag tag-price">'+T('sales_por')+'</span>')
       + (p.price_retail > 0 ? '<span class="tag tag-retail">Retail ' + fmtPrice(p.price_retail) + '</span>' : '')
+      + (p.price>0&&p.price_retail>0?'<span class="tag">'+T('sales_ratio')+' ×'+(Number(p.price_retail)/Number(p.price)).toFixed(2)+'</span>':'')
       + '</div></div>'
       + '<div class="size-rows">' + sizeRowsHtml + '</div>'
       + (sizes.length > 0
@@ -1745,7 +1877,8 @@ document.getElementById('products-container').addEventListener('click', function
     const wrap = document.getElementById('vcolors_' + pid);
     const variants = JSON.parse(wrap.dataset.variants);
     const v = variants[vi];
-    const vImgs = v.images && v.images.length ? v.images : [];
+    let vImgs = Array.isArray(v.images) ? v.images : [];
+    if(!vImgs.length){const p=productsData.find(p=>p.id===pid);try{vImgs=JSON.parse(p?.images||'[]');}catch(e){vImgs=[];}if(!vImgs.length&&p?.image_url)vImgs=[p.image_url];}
     // Track selected variant color
     selectedVariant[pid] = v.color || ('Coloris ' + (vi + 1));
     // update active button
@@ -1758,13 +1891,15 @@ document.getElementById('products-container').addEventListener('click', function
     const product = productsData.find(p => p.id === pid);
     if (product) {
       const sizes = (product.sizes || '').split(',').map(s => s.trim()).filter(Boolean);
-      sizes.forEach(sz => {
+      (sizes.length?sizes:['']).forEach(sz => {
         const k = pid + '|' + selectedVariant[pid] + '|' + sz;
         const q = cart[k] ? cart[k].qty : 0;
         const el = document.getElementById('qd_' + pid + '_' + sz.replace(/[^a-zA-Z0-9]/g, '_'));
         if (el) { el.textContent = q; el.classList.toggle('active', q > 0); }
       });
     }
+    const refBtn=document.getElementById('refbtn_'+pid);
+    if(refBtn){const active=!!cart[pid+'|'+selectedVariant[pid]+'|—'];refBtn.classList.toggle('active',active);refBtn.textContent=T(active?'ref_added':'ref_add_no_size');}
     // update image
     const pimg = document.getElementById('pimg_' + pid);
     const badge = document.getElementById('pimgbadge_' + pid);
@@ -1794,6 +1929,7 @@ document.getElementById('products-container').addEventListener('click', function
 });
 
 function toggleRefOnly(pid) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|—';
   const product = productsData.find(p => p.id === pid);
@@ -1814,6 +1950,7 @@ function toggleRefOnly(pid) {
 }
 
 function changeQty(pid, size, delta) {
+  if(!salesCanEdit())return;
   const color = selectedVariant[pid] || '';
   const k = pid + '|' + color + '|' + size;
   const current = cart[k] ? cart[k].qty : 0;
@@ -1841,11 +1978,14 @@ function changeQty(pid, size, delta) {
 
 function updateCartBar() {
   const items = Object.values(cart);
-  const totalQty = items.reduce((s, i) => s + i.qty, 0);
-  const totalPrice = items.reduce((s, i) => s + i.qty * parseFloat(i.product.price || 0), 0);
+  const totalQty = items.reduce((s, i) => s + (i.size==='—'?0:i.qty), 0);
+  const sizedItems=items.filter(i=>i.size!=='—');
+  const totalPrice = sizedItems.reduce((s,i)=>s+(Number(i.product.price)>0?i.qty*Number(i.product.price):0),0);
+  const note=document.getElementById('sales-budget-note');
+  if(note)note.textContent=(sizedItems.some(i=>!(Number(i.product.price)>0))?T('sales_known'):T('sales_ht'))+(items.some(i=>i.size==='—')?' · '+T('sales_placeholder'):'');
   document.getElementById('cart-count').textContent = T('cart_items', totalQty);
   document.getElementById('cart-total').textContent = fmtPrice(totalPrice);
-  document.getElementById('btn-next').disabled = totalQty === 0;
+  document.getElementById('btn-next').disabled = items.length === 0;
   updateAgentBar();
 }
 
@@ -1906,6 +2046,13 @@ function applyFilters() {
     );
   }
   renderProducts(filtered);
+  const count=document.getElementById('sales-product-count');if(count)count.textContent=T('sales_ref_count',filtered.length);
+}
+function resetSalesFilters(){
+  activeCollection='__all__';activeCategory='__all__';
+  document.getElementById('search-input').value='';
+  document.querySelectorAll('.col-filter').forEach(b=>b.classList.toggle('active',(b.dataset.col||b.dataset.cat)==='__all__'));
+  applyFilters();
 }
 
 // ── Search ────────────────────────────────────────────
@@ -1928,7 +2075,7 @@ function goToPage(n) {
     renderSignaturePage();
   } else if (n === 3) {
     renderRecap();
-    document.getElementById('btn-next').textContent = T('btn_sig');
+    document.getElementById('btn-next').textContent = T(scopedSalesAgent ? 'sales_send_selection' : 'btn_sig');
   } else if (n === 2) {
     document.getElementById('btn-next').textContent = T('btn_recap');
   } else if (n === 1) {
@@ -1950,8 +2097,12 @@ document.getElementById('btn-next').addEventListener('click', function() {
     if (!name || !email) { alert(T('err_name_email')); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert(T('err_email')); return; }
     if (!country) { alert(T('err_country')); return; }
+    if(!salesMatches(email,country)){alert(T('sales_buyer_mismatch'));return;}
     goToPage(3);
   } else if (currentPage === 3) {
+    // Scoped agents submit proposals. The buyer signs in their own session.
+    if(scopedSalesAgent){openAgentSend();return;}
+    if(Object.values(cart).some(l=>l.size==='—')){showToast(T('sales_placeholder'));return;}
     const moqWarn = document.getElementById('moq-warning');
     if (brandMoqStrict && moqWarn.dataset.unmet === '1') {
       showToast(T('moq_strict_block') || 'Minimum de commande non atteint');
@@ -1994,8 +2145,9 @@ function clearCart() {
 
 function renderRecap() {
   const lines = Object.values(cart);
-  const total = lines.reduce((s, l) => s + l.qty * parseFloat(l.product.price || 0), 0);
-  const totalQty = lines.reduce((s, l) => s + l.qty, 0);
+  const sized=lines.filter(l=>l.size!=='—');
+  const total=sized.reduce((s,l)=>s+(Number(l.product.price)>0?l.qty*Number(l.product.price):0),0);
+  const totalQty=sized.reduce((s,l)=>s+l.qty,0);
 
   if (lines.length) {
     document.getElementById('recap-lines').innerHTML =
@@ -2012,7 +2164,7 @@ function renderRecap() {
       + lines.map(l => {
           const k = l.product.id + '|' + l.color + '|' + l.size;
           const pu = parseFloat(l.product.price || 0);
-          const lineTotal = fmtPrice(l.qty * pu);
+          const lineTotal = l.size==='—'?'—':(pu>0?fmtPrice(l.qty*pu):T('sales_por'));
           const colorLabel = l.color || l.product.color || '—';
           // Thumbnail
           let imgs = [];
@@ -2026,12 +2178,12 @@ function renderRecap() {
             + '<td class="td-size">' + (l.size ? esc(l.size) : '—') + '</td>'
             + '<td class="td-qty">'
             + '<div class="recap-edit-qty">'
-            + '<button class="recap-edit-btn" onclick="recapChangeQty(' + JSON.stringify(k) + ',-1)">−</button>'
+            + '<button class="recap-edit-btn" onclick="recapChangeQty(' + esc(JSON.stringify(k)) + ',-1)">−</button>'
             + '<span class="recap-edit-num">' + l.qty + '</span>'
-            + '<button class="recap-edit-btn" onclick="recapChangeQty(' + JSON.stringify(k) + ',1)">+</button>'
+            + '<button class="recap-edit-btn" onclick="recapChangeQty(' + esc(JSON.stringify(k)) + ',1)">+</button>'
             + '</div></td>'
             + '<td>' + lineTotal + '</td>'
-            + '<td><button class="recap-edit-btn" style="color:var(--muted);font-size:14px;padding:2px 6px;line-height:1" title="Retirer" onclick="removeFromCart(' + JSON.stringify(k) + ')">✕</button></td>'
+            + '<td><button class="recap-edit-btn" style="color:var(--muted);font-size:14px;padding:2px 6px;line-height:1" title="Retirer" onclick="removeFromCart(' + esc(JSON.stringify(k)) + ')">✕</button></td>'
             + '</tr>';
         }).join('')
       + '</tbody></table>';
@@ -2040,6 +2192,7 @@ function renderRecap() {
   }
 
   document.getElementById('recap-total').textContent = fmtPrice(total);
+  document.querySelector('.total-bar .lbl').textContent=sized.some(l=>!(Number(l.product.price)>0))?T('sales_known'):T('total_lbl');
 
   // MOQ warning — barre de progression
   const moqWarn = document.getElementById('moq-warning');
@@ -2271,12 +2424,16 @@ document.getElementById('btn-sign-confirm').addEventListener('click', submitOrde
 
 async function submitOrder() {
   const btn = document.getElementById('btn-sign-confirm');
+  if(btn.disabled||salesSubmitting||salesAuthUnknown||scopedSalesAgent)return;
+  if(!salesMatches(document.getElementById('c-email').value,document.getElementById('c-country').value)){const err=document.getElementById('order-warning');if(err)err.textContent=T('sales_buyer_mismatch');return;}
+  if(Object.values(cart).some(l=>l.size==='—')){const err=document.getElementById('order-warning');if(err)err.textContent=T('sales_placeholder');return;}
   btn.disabled = true;
   btn.textContent = T('sending');
 
   const lines = Object.values(cart).map(l => ({
     product_id: l.product.id,
     size: l.size,
+    variant_color: l.color || '',
     quantity: l.qty
   }));
 
@@ -2311,6 +2468,7 @@ async function submitOrder() {
     cgv_accepted: true
   };
 
+  salesSubmitting = true;
   try {
     const r = await fetch('/api/public/orders', {
       method: 'POST',
@@ -2327,10 +2485,15 @@ async function submitOrder() {
       btn.textContent = T('btn_sign');
     }
   } catch(e) {
+    if(isAgentMode){
+      // A lost response may follow a committed order. Never store signatures on shared devices.
+      document.getElementById('order-warning').textContent=T('staff_order_unknown');
+      btn.disabled=false;btn.textContent=T('btn_sign');return;
+    }
     // Offline or network error → queue locally
     queueOrder(body);
     showSuccess(body.client_email, true, null);
-  }
+  } finally {salesSubmitting=false;}
 }
 
 let _successOrderId = null;
@@ -2452,9 +2615,9 @@ function showSuccess(email, offline, orderId, pdfToken) {
   }
   document.getElementById('success-buyer-space-link').href = '/buyer/' + brandId;
 
-  // Clear saved cart after successful order
-  localStorage.removeItem(CART_KEY);
-  sessionStorage.removeItem(CART_KEY);
+  // Do not touch the public buyer's storage from the staff session.
+  if(!isAgentMode){localStorage.removeItem(CART_KEY);sessionStorage.removeItem(CART_KEY);}
+  else if(!offline){if(salesBuyer)salesDrafts.delete(salesDraftKey(salesBuyer.email,salesBuyer.country));salesBuyer=null;Object.keys(cart).forEach(k=>delete cart[k]);document.getElementById('sales-buyer-current').textContent=T('sales_no_buyer');}
 
   _successOrderId = orderId;
   _successOrderToken = pdfToken || null;
