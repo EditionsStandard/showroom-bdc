@@ -47,6 +47,9 @@ const root=path.resolve(__dirname,'..');
           if(ordersMode==='row')return send([{}]);
           if(ordersMode==='network')return route.abort();
           if(ordersMode==='empty')return send([]);
+          if(ordersMode==='approved'||ordersMode==='amended')return send([{
+            ...order('REVIEW-27'),status:'validated',brand_confirmed_at:ordersMode==='approved'?'2026-12-18T10:22:00.000Z':null
+          }]);
           return send([order(orderNumber)]);
         }
         if(url.pathname==='/api/portal/messages'&&request.method()==='POST'){
@@ -189,6 +192,23 @@ const root=path.resolve(__dirname,'..');
       apptMode='ok';await page.evaluate(()=>submitAppt());
       assert.equal(await page.locator('#modal-appt').evaluate(el=>el.classList.contains('open')),false);
       assert.equal(apptPosts,3);
+      pendingMode='empty';
+      ordersMode='approved';
+      await page.evaluate(()=>loadDashboardResource('orders'));
+      const label=lang==='fr'?'Confirmée par la marque':'Confirmed by brand';
+      assert.equal(await page.locator('#dash-orders .order-status').textContent(),label);
+      await page.evaluate(()=>showView('orders'));
+      const badge=page.locator('#orders-list .order-status');
+      await page.locator('#orders-list .order-approval time').waitFor();
+      assert.equal(await badge.textContent(),label);
+      assert.match(await page.locator('#orders-list .order-approval').textContent(),/10:22 UTC/);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+      assert.equal(await page.locator('#orders-list .ot-step.active .ot-label').textContent(),lang==='fr'?'Accord marque':'Brand approval');
+      if(process.env.SCREENSHOT_DIR)await page.screenshot({animations:'disabled',path:path.join(process.env.SCREENSHOT_DIR,`order-approval-${name}-${lang}.png`)});
+      ordersMode='amended';
+      await page.evaluate(()=>loadOrders());
+      assert.equal(await badge.textContent(),lang==='fr'?'Validée par le showroom':'Showroom approval');
+      assert.equal(await page.locator('#orders-list .order-approval').count(),0);
       assert.deepEqual(errors,[]);
       console.log(`PASS buyer dashboard, cart/navigation UX, partial failures/retries/races and preserved chat drafts/ambiguous outcomes: ${name} ${lang}`);
       await context.close();

@@ -2789,29 +2789,38 @@ init().then(() => {
 // ── Historique commandes (portail acheteur) ───────────────────────
 let _orderPollInterval = null;
 
+let historyVersion = 0;
 async function loadMyOrders() {
+  const version=++historyVersion;
   const section = document.getElementById('section-orders');
   const list = document.getElementById('orders-list');
   if (!section || !list) return;
+  const clear=()=>{if(version===historyVersion){section.style.display='none';list.replaceChildren();}};
+  if(isAgentMode||salesAuthUnknown)return clear();
   try {
     const r = await fetch('/api/portal/my-orders');
-    if (!r.ok) return; // not logged in as buyer — silent
+    if (!r.ok) return clear();
     const orders = await r.json();
-    if (!orders.length) return;
+    if(version!==historyVersion)return;
+    if (!Array.isArray(orders)||!orders.length) return clear();
     section.style.display = 'block';
-    const statusBadge = s => {
+    const statusBadge = o => {
+      const s=o.status;
+      const en=lang==='en';
       const cfg = {
-        confirmed:   { color:'#4a9eff', bg:'rgba(74,158,255,.12)', label:'Confirmée' },
-        validated:   { color:'#5ec95e', bg:'rgba(94,201,94,.12)',  label:'Validée' },
-        shipped:     { color:'var(--accent)', bg:'rgba(204,235,60,.1)', label:'Expédiée' },
-        cancelled:   { color:'#e74c3c', bg:'rgba(231,76,60,.12)', label:'Annulée' },
-        in_production:{ color:'#f0a030', bg:'rgba(240,160,48,.12)', label:'En production' },
+        confirmed:   { color:'#4a9eff', bg:'rgba(74,158,255,.12)', label:en?'Received':'Reçue' },
+        validated:   { color:'#5ec95e', bg:'rgba(94,201,94,.12)',  label:en?'Showroom approval':'Validée par le showroom' },
+        shipped:     { color:'var(--accent)', bg:'rgba(204,235,60,.1)', label:en?'Shipped':'Expédiée' },
+        cancelled:   { color:'#e74c3c', bg:'rgba(231,76,60,.12)', label:en?'Cancelled':'Annulée' },
+        in_production:{ color:'#f0a030', bg:'rgba(240,160,48,.12)', label:en?'In production':'En production' },
       };
+      const approval=en?'Confirmed by brand':'Confirmée par la marque';
+      if(o.brand_confirmed_at && s==='validated')cfg.validated.label=approval;
       const c = cfg[s] || { color:'var(--muted)', bg:'rgba(255,255,255,.06)', label: s };
-      return `<span style="display:inline-block;padding:2px 10px;border-radius:0;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${c.color};background:${c.bg}">${c.label}</span>`;
+      return `<span style="display:inline-block;padding:2px 10px;border-radius:0;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${c.color};background:${c.bg}">${esc(c.label)}</span>`;
     };
     list.innerHTML = orders.map(o => {
-      const date = new Date(o.created_at).toLocaleDateString('fr-FR');
+      const date = new Date(o.created_at).toLocaleDateString(lang==='en'?'en-GB':'fr-FR');
       const ref = o.order_number || o.id.slice(0,8).toUpperCase();
       const total = (o.lines||[]).reduce((s,l) => s + l.quantity * parseFloat(l.unit_price||0), 0);
       const linesHtml = (o.lines||[]).map(l =>
@@ -2827,8 +2836,9 @@ async function loadMyOrders() {
           <div>
             <div style="font-size:12px;font-weight:700;color:var(--white);letter-spacing:.04em">${esc(o.brand_name)} — ${esc(ref)}</div>
             <div style="font-size:11px;color:var(--muted);margin-top:3px">${date} · ${total.toFixed(2)} €</div>
+            ${o.brand_confirmed_at ? '<div style="font-size:11px;margin-top:5px">'+(o.status==='validated'?'':lang==='en'?'Confirmed by brand · ':'Confirmée par la marque · ')+esc(new Date(o.brand_confirmed_at).toLocaleString(lang==='en'?'en-GB':'fr-FR',{timeZone:'UTC'}))+' UTC</div>' : ''}
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">${statusBadge(o.status)}<span id="arrow-${o.id}" style="color:var(--muted);font-size:14px">›</span></div>
+          <div style="display:flex;align-items:center;gap:8px;max-width:50%;overflow-wrap:anywhere">${statusBadge(o)}<span id="arrow-${o.id}" style="color:var(--muted);font-size:14px">›</span></div>
         </div>
         <div id="detail-${o.id}" style="display:none;border-top:1px solid var(--border);padding:0 16px 12px">
           <table style="width:100%;border-collapse:collapse;margin-top:10px">
@@ -2843,7 +2853,7 @@ async function loadMyOrders() {
         </div>
       </div>`;
     }).join('');
-  } catch(e) {}
+  } catch(e) {clear()}
 }
 
 function toggleOrderDetail(id) {
@@ -2918,7 +2928,7 @@ function startOrderTracking(orderId) {
   if (!orderId) return;
   if (_orderPollInterval) clearInterval(_orderPollInterval);
   loadMyOrders();
-  _orderPollInterval = setInterval(loadMyOrders, 30000);
+  if(!isAgentMode&&!salesAuthUnknown)_orderPollInterval = setInterval(loadMyOrders, 30000);
 }
 </script>
 </div><!-- .site-wrap -->

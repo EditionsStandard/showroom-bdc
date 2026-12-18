@@ -63,6 +63,45 @@ test('brand confirmation is delegated, scoped, versioned and idempotent', async 
       "INSERT INTO order_lines(id,order_id,product_id,quantity,unit_price) VALUES('line','ord','p',3,100)",
     );
   });
+  await db(async (c) => {
+    await c.query(
+      "INSERT INTO buyers(id,email,password_hash,name) VALUES ('buyer','buyer@example.test','disabled','Buyer')",
+    );
+    await c.query(
+      "UPDATE orders SET buyer_id='buyer',admin_notes='secret-test',pdf_token='secret-test' WHERE id='ord'",
+    );
+    for (const id of ['buyer', 'unrelated']) {
+      const now = Date.now(),
+        sid = randomUUID(),
+        email = id + '@example.test';
+      const session = {
+        buyerPortal: { id, email },
+        buyerBrandId: 'a',
+        buyerEmail: email,
+        authAt: now,
+        lastActive: now,
+        cookie: {
+          originalMaxAge: 86400000,
+          expires: new Date(now + 86400000).toISOString(),
+          httpOnly: true,
+          path: '/',
+        },
+      };
+      await c.query("INSERT INTO user_sessions VALUES($1,$2,NOW()+INTERVAL '1 day')", [
+        sid,
+        JSON.stringify(session),
+      ]);
+      cookies[id] = encodeURIComponent(
+        's:' +
+          sid +
+          '.' +
+          createHmac('sha256', 'test-secret-not-for-production')
+            .update(sid)
+            .digest('base64')
+            .replace(/=+$/, ''),
+      );
+    }
+  });
   const request = (user, path, method = 'GET', body) =>
     fetch(server.baseUrl + path, {
       method,
@@ -80,6 +119,27 @@ test('brand confirmation is delegated, scoped, versioned and idempotent', async 
     assert.equal(response.status, 200);
     assert.doesNotMatch(await response.text(), /hidden-private/);
   }
+  async function checkBuyerLists(expected, quantity, status = 'validated') {
+    for (const path of ['/api/portal/orders', '/api/portal/my-orders', '/api/buyer/orders']) {
+      const response = await request('buyer', path);
+      assert.equal(response.status, 200, path);
+      const data = await response.json();
+      const rows = data.orders || data;
+      assert.equal(rows.length, 1);
+      const row = rows[0];
+      assert.equal(row.status, status);
+      assert.equal(row.brand_confirmed_at, expected, path);
+      if (row.lines) assert.equal(row.lines[0].quantity, quantity);
+      else assert.equal(Number(row.total), quantity * 100);
+      assert.doesNotMatch(
+        JSON.stringify(data),
+        /secret-test|hidden-private|signature|staff_email|staff_name|agent_signed|receipts|commercial_snapshot|pdf_token|internal_notes|admin_notes|revision/,
+      );
+      const other = await (await request('unrelated', path)).json();
+      assert.deepEqual(other.orders || other, []);
+    }
+  }
+  await checkBuyerLists(null, 3);
   const grant = (enabled, user = 'owner', id = 'designer') =>
     request(user, '/api/staff/' + id + '/brand-confirmation', 'PUT', {
       enabled,
@@ -95,9 +155,9 @@ test('brand confirmation is delegated, scoped, versioned and idempotent', async 
     request(user, '/api/orders/ord/brand-confirmation', 'POST', { accept, revision });
   assert.equal((await detail()).revision, null);
   assert.equal((await grant(true, 'designer')).status, 403);
-  await db(c=>c.query("UPDATE admin_users SET mfa_enabled=false WHERE id='designer'"));
-  assert.equal((await grant(true)).status,409);
-  await db(c=>c.query("UPDATE admin_users SET mfa_enabled=true WHERE id='designer'"));
+  await db((c) => c.query("UPDATE admin_users SET mfa_enabled=false WHERE id='designer'"));
+  assert.equal((await grant(true)).status, 409);
+  await db((c) => c.query("UPDATE admin_users SET mfa_enabled=true WHERE id='designer'"));
   assert.equal((await grant(true)).status, 200);
   const first = (await detail()).revision;
   assert.match(first, /^[0-9a-f]{64}$/);
@@ -115,6 +175,13 @@ test('brand confirmation is delegated, scoped, versioned and idempotent', async 
   const { confirmed } = await detail();
   assert.equal(confirmed.staff_name, 'Test designer');
   assert.ok(confirmed.confirmed_at);
+  await checkBuyerLists(confirmed.confirmed_at, 4);
+  await db(c=>c.query("UPDATE order_lines SET quantity=5 WHERE id='line'"));
+  await checkBuyerLists(null,5);
+  await db(c=>c.query("UPDATE order_lines SET quantity=4 WHERE id='line'"));
+  await db((c) => c.query("UPDATE orders SET status='shipped' WHERE id='ord'"));
+  await checkBuyerLists(confirmed.confirmed_at, 4, 'shipped');
+  await db((c) => c.query("UPDATE orders SET status='validated' WHERE id='ord'"));
   await db(async (c) => {
     assert.equal((await c.query('SELECT staff_id FROM brand_confirmations')).rows.length, 1);
     assert.equal(
@@ -132,11 +199,13 @@ test('brand confirmation is delegated, scoped, versioned and idempotent', async 
   );
   await db((c) => c.query("UPDATE orders SET delivery_window='April' WHERE id='ord'"));
   assert.equal((await detail()).confirmed, null);
+  await checkBuyerLists(null, 4);
   assert.equal((await post(next)).status, 409);
   const latest = (await detail()).revision;
   assert.equal((await post(latest)).status, 200);
   const status = (value) => request('owner', '/api/orders/ord/status', 'PUT', { status: value });
   assert.equal((await status('cancelled')).status, 200);
+  await checkBuyerLists(null, 4, 'cancelled');
   assert.equal((await post(latest)).status, 409);
   assert.equal((await status('validated')).status, 200);
   assert.equal((await detail()).confirmed, null);

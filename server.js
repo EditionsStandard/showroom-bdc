@@ -5520,39 +5520,9 @@ app.post('/api/portal/update-profile', requireBuyerAuth, async (req, res) => {
 
 // ── Historique commandes acheteur ───────────────────────────────────
 app.get('/api/portal/my-orders', requireBuyerAuth, async (req, res) => {
-  try {
-    const buyerId = req.session.buyerPortal.id;
-    const ordersRes = await pool.query(`
-      SELECT o.id, o.order_number, o.status, o.created_at, o.notes,
-             b.name as brand_name
-      FROM orders o
-      JOIN brands b ON o.brand_id = b.id
-      WHERE o.buyer_id = $1
-      ORDER BY o.created_at DESC
-    `, [buyerId]);
-
-    // Une seule requête groupée pour les lignes de toutes les commandes, au lieu
-    // d'un aller-retour DB par commande (l'historique acheteur peut vite en compter des dizaines).
-    const orderIds = ordersRes.rows.map(o => o.id);
-    const linesByOrder = new Map();
-    if (orderIds.length) {
-      const linesRes = await pool.query(`
-        SELECT ol.order_id, ol.size, ol.quantity, ol.unit_price, ol.price_retail,
-               p.reference, p.color, p.description
-        FROM order_lines ol
-        JOIN products p ON ol.product_id = p.id
-        WHERE ol.order_id = ANY($1)
-        ORDER BY p.reference
-      `, [orderIds]);
-      for (const { order_id, ...line } of linesRes.rows) {
-        if (!linesByOrder.has(order_id)) linesByOrder.set(order_id, []);
-        linesByOrder.get(order_id).push(line);
-      }
-    }
-    const orders = ordersRes.rows.map(o => ({ ...o, lines: linesByOrder.get(o.id) || [] }));
-
-    res.json(orders);
-  } catch(e) { console.error('my-orders:', e.message); res.status(500).json({ error: 'Erreur serveur' }); }
+  res.setHeader('Cache-Control', 'private, no-store');
+  const orders = await require('./lib/buyer-order-list').buyerOrderList(pool, req.session, 'history');
+  res.json(orders);
 });
 
 // ── Favoris persistants acheteur ─────────────────────────────────────
@@ -6061,18 +6031,9 @@ app.post('/api/portal/checkout', requireBuyerAuth, async (req, res) => {
 });
 
 app.get('/api/portal/orders', requireBuyerAuth, async (req, res) => {
-  const r = await pool.query(`
-    SELECT o.id, o.order_number, o.brand_id, o.client_name, o.client_email, o.client_company,
-           o.client_phone, o.client_country, o.status, o.notes, o.cgv_accepted, o.created_at,
-           o.delivery_window, o.buyer_po_number, b.name as brand_name, SUM(ol.quantity * ol.unit_price) as total
-    FROM orders o
-    JOIN brands b ON o.brand_id = b.id
-    LEFT JOIN order_lines ol ON ol.order_id = o.id
-    WHERE o.buyer_id = $1
-    GROUP BY o.id, o.order_number, b.name
-    ORDER BY o.created_at DESC
-  `, [req.session.buyerPortal.id]);
-  res.json(r.rows);
+  res.setHeader('Cache-Control', 'private, no-store');
+  const orders = await require('./lib/buyer-order-list').buyerOrderList(pool, req.session, 'portal');
+  res.json(orders);
 });
 
 // Sélections préparées par un agent pour cet acheteur, en attente de validation
@@ -8298,14 +8259,9 @@ app.get('/api/buyer/brand', requireLegacyBuyerSession, async (req, res) => {
 });
 
 app.get('/api/buyer/orders', requireLegacyBuyerSession, async (req, res) => {
-  const r = await pool.query(`
-    SELECT o.*, SUM(ol.quantity * ol.unit_price) as total
-    FROM orders o
-    LEFT JOIN order_lines ol ON ol.order_id = o.id
-    WHERE o.brand_id=$1 AND o.client_email=$2
-    GROUP BY o.id ORDER BY o.created_at DESC
-  `, [req.session.buyerBrandId, req.session.buyerEmail]);
-  res.json({ email: req.session.buyerEmail, orders: r.rows });
+  res.setHeader('Cache-Control', 'private, no-store');
+  const orders = await require('./lib/buyer-order-list').buyerOrderList(pool, req.session, 'legacy');
+  res.json({ email: req.session.buyerEmail, orders });
 });
 
 app.get('/api/buyer/orders/:id/pdf', requireLegacyBuyerSession, async (req, res) => {

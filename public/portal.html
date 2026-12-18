@@ -406,11 +406,17 @@
      (confirmed→validated→in_production→shipped) ; draft/cancelled/archived
      gardent le simple badge ci-dessus, une frise n'aurait pas de sens. */
   .order-timeline { display: flex; align-items: flex-start; margin-top: 12px; }
+  .order-approval {font-size:12px;line-height:1.55;color:var(--soft);margin-top:8px;overflow-wrap:anywhere}
+  .order-timeline .ot-step {min-width:0;flex:1 1 0;overflow-wrap:anywhere}
+  .order-timeline .ot-line {flex:0 1 12px}
+  .order-status {max-width:100%;overflow-wrap:anywhere;white-space:normal}
   .ot-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; width: 74px; }
   .ot-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); border: 2px solid var(--border); box-sizing: content-box; }
   .ot-step.done .ot-dot { background: var(--accent); border-color: var(--accent); }
   .ot-step.active .ot-dot { background: var(--dark); border-color: var(--accent); }
   .ot-label { font-family: 'Plex Mono', 'Space Mono', monospace; font-size: 9px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); text-align: center; line-height: 1.3; }
+  .order-timeline .ot-label {font-size:11px;letter-spacing:0;text-transform:none;font-family:var(--v45-ui, sans-serif)}
+  .order-card .order-status {font-size:11px;letter-spacing:0;text-transform:none;line-height:1.55}
   .ot-step.done .ot-label, .ot-step.active .ot-label { color: var(--soft); }
   .ot-line { flex: 1; height: 2px; background: var(--border); margin: 5px -6px 0; min-width: 8px; }
   .ot-line.done { background: var(--accent); }
@@ -887,7 +893,7 @@ const TRANSLATIONS = {
     checkout_commitment: 'Votre signature et votre acceptation des CGV seront enregistrées avec une proposition par marque. Aucun paiement immédiat. La commande devient ferme après confirmation écrite de la marque.',
     orders_title: 'Mes commandes', orders_loading: 'Chargement…', orders_empty: 'Aucune commande pour le moment.',
     orders_see_detail: 'Voir le détail', orders_hide: 'Masquer', orders_pdf: '📄 PDF', orders_no_items: 'Aucun article.',
-    status_confirmed: 'Reçue', status_validated: 'Validée par le showroom', status_cancelled: 'Annulée',
+    status_confirmed: 'Reçue', status_validated: 'Validée par le showroom', status_brand: 'Confirmée par la marque', step_brand: 'Accord marque', step_showroom: 'Showroom', status_cancelled: 'Annulée',
     status_draft: 'Brouillon', status_in_production: 'En production', status_shipped: 'Expédiée', status_archived: 'Archivée',
     dash_loading: 'Chargement…', dash_retry: 'Réessayer', dash_pending_none: 'Aucune sélection en attente.',
     dash_pending_error: 'Impossible de charger vos sélections en attente.', dash_orders_error: 'Impossible de charger vos commandes récentes.',
@@ -1082,7 +1088,7 @@ const TRANSLATIONS = {
     checkout_commitment: 'Your signature and acceptance of the terms will be recorded with one proposal per brand. No immediate payment. The order becomes firm after written confirmation by the brand.',
     orders_title: 'My orders', orders_loading: 'Loading…', orders_empty: 'No orders yet.',
     orders_see_detail: 'View details', orders_hide: 'Hide', orders_pdf: '📄 PDF', orders_no_items: 'No items.',
-    status_confirmed: 'Received', status_validated: 'Showroom approval', status_cancelled: 'Cancelled',
+    status_confirmed: 'Received', status_validated: 'Showroom approval', status_brand: 'Confirmed by brand', step_brand: 'Brand approval', step_showroom: 'Showroom', status_cancelled: 'Cancelled',
     status_draft: 'Draft', status_in_production: 'In production', status_shipped: 'Shipped', status_archived: 'Archived',
     dash_loading: 'Loading…', dash_retry: 'Retry', dash_pending_none: 'No pending selections.',
     dash_pending_error: 'Unable to load your pending selections.', dash_orders_error: 'Unable to load your recent orders.',
@@ -1336,6 +1342,9 @@ async function setLang(lang) {
   currentLang = lang;
   localStorage.setItem('portal_lang', lang);
   applyLang();                 // affichage immédiat (EN si dict pas encore prêt)
+  if (document.getElementById('view-orders')?.style.display === 'block') {
+    await Promise.all([loadMyAppointments(),loadPendingSelections()]);
+  }
   translateVisibleContent();   // contenu marques (bios, désignations)
   if (!TRANSLATIONS[lang]) { await ensureUiLang(lang); applyLang(); } // ré-applique dans la vraie langue
 }
@@ -1491,6 +1500,7 @@ function applyLang() {
   document.querySelectorAll('[data-ux-aria]').forEach(el => { const val = T[el.dataset.uxAria]; if (typeof val === 'string') el.setAttribute('aria-label', val); });
   if (typeof PortalCart !== 'undefined') PortalCart.render();
   if (typeof renderDashboardResources === 'function') renderDashboardResources();
+  if (document.querySelector('#orders-list .order-card')) renderOrdersList(ordersData_sorted);
   if (typeof renderPortalMessageFeedback === 'function') renderPortalMessageFeedback();
   // Re-render dynamic parts if visible
   if (currentBrand) applyProductFilters();
@@ -3920,7 +3930,7 @@ function renderDashboardResource(kind) {
       <div role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" class="dash-card" style="cursor:pointer" onclick="showView('orders')">
         <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">
           <strong>${esc(o.brand_name)}</strong>
-          <span class="order-status ${esc(o.status)}" style="font-size:10px">${esc(statusLabel[o.status] || o.status)}</span>
+          <span class="order-status ${esc(o.status)}" style="font-size:10px">${esc(buyerStatusLabel(o,statusLabel))}</span>
         </div>
         <div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(o.order_number || '#' + String(o.id).slice(0,8).toUpperCase())} — ${fmtPrice(o.total || 0)}</div>
       </div>`).join('') : `<div class="dash-card-empty">${esc(t('dash_orders_none'))}</div>`;
@@ -4029,15 +4039,18 @@ async function loadPendingSelections() {
   </div>`;
 }
 
+let orderListVersion = 0;
 async function loadOrders() {
+  const version = ++orderListVersion;
   loadPendingSelections();
   loadMyAppointments();
   const list = document.getElementById('orders-list');
   list.innerHTML = `<p class="msg" style="color:var(--muted)">${t('orders_loading_msg')}</p>`;
   let data;
   try { const r = await fetch('/api/portal/orders'); if(!r.ok) throw Error('orders_unavailable'); data = await r.json(); if(!Array.isArray(data)) throw Error('orders_invalid'); }
-  catch(e) { ordersData=[]; list.innerHTML = `<p class="msg" style="color:var(--soft)">${t('orders_load_err')} <button onclick="loadOrders()" class="btn-secondary" style="font-size:12px;padding:6px 14px">${t('orders_retry')}</button></p>`; return; }
-  if (!data.length) { ordersData=[]; list.innerHTML = `<div style="text-align:center;padding:48px 20px"><div style="font-size:40px;margin-bottom:16px;opacity:.4">📋</div><p style="font-family:'Plex Mono','Space Mono',monospace;color:var(--soft);margin-bottom:20px">${t('orders_empty')}</p><button onclick="showView('catalog')" class="btn-secondary" style="font-size:13px;padding:10px 22px">${t('orders_browse')}</button></div>`; return; }
+  catch(e) { if(version!==orderListVersion)return; ordersData=[]; ordersData_sorted=[]; list.innerHTML = `<p class="msg" style="color:var(--soft)">${t('orders_load_err')} <button onclick="loadOrders()" class="btn-secondary" style="font-size:12px;padding:6px 14px">${t('orders_retry')}</button></p>`; return; }
+  if(version!==orderListVersion)return;
+  if (!data.length) { ordersData=[]; ordersData_sorted=[]; list.innerHTML = `<div style="text-align:center;padding:48px 20px"><div style="font-size:40px;margin-bottom:16px;opacity:.4">📋</div><p style="font-family:'Plex Mono','Space Mono',monospace;color:var(--soft);margin-bottom:20px">${t('orders_empty')}</p><button onclick="showView('catalog')" class="btn-secondary" style="font-size:13px;padding:10px 22px">${t('orders_browse')}</button></div>`; return; }
   ordersData = data;
   applySortOrders();
 }
@@ -4549,9 +4562,23 @@ const ORDERS_PER_PAGE = 20;
 let ordersData_sorted = [];
 
 const ORDER_TIMELINE_STEPS = ['confirmed', 'validated', 'in_production', 'shipped'];
-function orderTimelineHtml(status) {
+function buyerStatusLabel(o,labels) {
+  return o.status==='validated' && o.brand_confirmed_at ? t('status_brand') : (labels[o.status] || o.status);
+}
+function approvalStamp(o) {
+  if (!o.brand_confirmed_at || o.status==='cancelled') return '';
+  const time = new Date(o.brand_confirmed_at);
+  if (!Number.isFinite(time.getTime())) return '';
+  const date = time.toLocaleString(currentLang==='fr'?'fr-FR':'en-GB',{
+    day:'numeric', month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'
+  });
+  const caption = o.status==='validated' ? '' : esc(t('status_brand'))+' · ';
+  return '<div class="order-approval">'+caption+'<time datetime="'+time.toISOString()+'">'+esc(date)+' UTC</time></div>';
+}
+function orderTimelineHtml(status, approved) {
   if (!ORDER_TIMELINE_STEPS.includes(status)) return '';
   const labels = STATUS_LABELS();
+  labels.validated = t(approved ? 'step_brand' : 'step_showroom');
   const currentIdx = ORDER_TIMELINE_STEPS.indexOf(status);
   return `<div class="order-timeline">` + ORDER_TIMELINE_STEPS.map((step, i) => {
     const state = i < currentIdx ? 'done' : i === currentIdx ? 'active' : '';
@@ -4596,8 +4623,9 @@ function renderOrdersList(data) {
       <div style="font-family:var(--dot),monospace;font-size:15px">${esc(o.brand_name)} — ${o.order_number || '#'+o.id.slice(0,8).toUpperCase()}</div>
       <div style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--muted);margin-top:3px">${new Date(o.created_at).toLocaleDateString(locale,{day:'2-digit',month:'long',year:'numeric'})}</div>
       <div style="font-family:var(--dot),monospace;font-size:19px;color:var(--accent);margin-top:8px">${fmtPrice(o.total||0)}</div>
-      <span class="order-status ${o.status}">${statusLabel[o.status]||o.status}</span>
-      ${orderTimelineHtml(o.status)}
+      <span class="order-status ${esc(o.status)}">${esc(buyerStatusLabel(o,statusLabel))}</span>
+      ${approvalStamp(o)}
+      ${orderTimelineHtml(o.status, o.brand_confirmed_at)}
       ${o.delivery_window ? `<div style="font-family:'Plex Mono','Space Mono',monospace;font-size:12px;color:var(--soft);margin-top:8px">🚚 ${currentLang==='en'?'Delivery':'Livraison'} : <strong style="color:var(--white)">${esc(o.delivery_window)}</strong></div>` : ''}
       <div id="lines-${o.id}" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:10px"></div>
       <div style="display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap">
