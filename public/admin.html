@@ -669,6 +669,15 @@
 <link rel="stylesheet" href="/es-brand-theme.css?v=fw27-1">
 <link rel="stylesheet" href="/admin-v45.css?v=20261217-1">
 <link rel="stylesheet" href="/brand-v45.css?v=20261217-1">
+<style>
+@media (max-width:600px) {
+  #modal-order .readonly-lines table, #modal-order .readonly-lines tbody {display:block;min-width:0;width:100%}
+  #modal-order .readonly-lines thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #modal-order .readonly-lines tr {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--border)}
+  #modal-order .readonly-lines td {display:block;padding:6px 3px;text-align:left!important;white-space:normal!important;font-size:13px;border:0;overflow-wrap:anywhere}
+  #modal-order .readonly-lines td::before {content:attr(data-caption);display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+}
+</style>
 </head>
 <body>
 
@@ -2315,7 +2324,7 @@
       <thead><tr><th data-t="th_ref">Référence</th><th data-t="th_color">Couleur</th><th data-t="th_size">Taille</th><th data-t="th_qty">Qté</th><th data-t="th_unit_price">P.U. HT</th><th data-t="th_total_ht">Total HT</th></tr></thead>
       <tbody id="mo-lines"></tbody>
     </table></div>
-    <div id="mo-total" style="text-align:right;font-size:16px;font-weight:700;color:#fff;padding:10px 12px;background:var(--black);border-radius: 0;margin-bottom:14px"></div>
+    <div id="mo-total" style="text-align:right;font-size:16px;font-weight:700;color:var(--white);padding:10px 12px;background:var(--black);border-radius: 0;margin-bottom:14px"></div>
     <div id="mo-lines-edit-bar" style="display:none;margin-bottom:14px;text-align:right">
       <span id="mo-lines-edit-hint" style="font-size:11px;color:#888;margin-right:10px"></span>
       <button class="btn btn-secondary btn-sm" onclick="cancelOrderLinesEdit()" data-t="btn_cancel">Annuler</button>
@@ -2323,6 +2332,7 @@
     </div>
 
     <!-- Notes -->
+    <section hidden id="mo-brand-approval" style="border:1px solid var(--border);padding:16px;margin:12px 0;overflow-wrap:anywhere;line-height:1.55"></section>
     <div id="mo-notes-wrap" style="display:none;margin-bottom:14px">
       <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#666;margin-bottom:6px">Notes acheteur</div>
       <div id="mo-notes" style="font-size:13px;color:#aaa;background:var(--black);padding:12px;border-radius: 0;line-height:1.6"></div>
@@ -3452,6 +3462,7 @@ async function loadStaff() {
     </tr>`;
   }).join('') || `<tr><td colspan="7" style="color:#666;text-align:center;padding:20px">${t('no_account')}</td></tr>`;
 
+  window.brandApprovalUI.grants(staff);
   if (_staffPresenceTimer) clearInterval(_staffPresenceTimer);
   _staffPresenceTimer = setInterval(refreshStaffPresence, 30000);
 }
@@ -7448,7 +7459,9 @@ function filterOrders() {
 async function viewOrder(id) {
   _currentOrderId = id;
   const data = await fetch('/api/orders/' + id).then(r => r.json());
+  if (_currentOrderId !== id || !data.order) return;
   const o = data.order;
+  window.brandApprovalUI.render(o,data.brandApproval);
   const lines = data.lines || [];
 
   document.getElementById('mo-ref').textContent   = t('order_ref_prefix') + (o.order_number || id.slice(0,8)) + (o.buyer_po_number ? ' · PO: '+o.buyer_po_number : '');
@@ -7458,7 +7471,7 @@ async function viewOrder(id) {
   const signStatusEl = document.getElementById('mo-sign-status');
   const signBtn = document.getElementById('mo-sign-btn');
   if (o.agent_signature) {
-    signStatusEl.innerHTML = `✅ <strong>Signée</strong> par ${esc(o.agent_signed_by || '')} le ${new Date(o.agent_signed_at).toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'fr-FR')}`;
+    signStatusEl.innerHTML = `✅ <strong>Signée</strong> par ${esc(o.agent_signed_by || 'le showroom')} le ${new Date(o.agent_signed_at).toLocaleDateString(currentLang === 'en' ? 'en-GB' : 'fr-FR')}`;
     signBtn.textContent = '✍️ Re-signer';
   } else {
     signStatusEl.innerHTML = `⚠️ <span style="color:#e0b03a">Non signée par l'agence</span> — l'acheteur n'a reçu que la proposition`;
@@ -7482,7 +7495,7 @@ async function viewOrder(id) {
 
   document.getElementById('mo-client').innerHTML =
     `<strong>${esc(o.client_name||'')}</strong> — ${esc(o.client_company||'')}<br>` +
-    `<a href="mailto:${encodeURIComponent(o.client_email||'')}" style="color:#CCEB3C">${esc(o.client_email||'')}</a>` +
+    `<a href="mailto:${encodeURIComponent(o.client_email||'')}" style="color:inherit">${esc(o.client_email||'')}</a>` +
     (o.client_phone ? ` · ${esc(o.client_phone)}` : '') +
     (o.client_country ? `<br>${esc(o.client_country)}` : '');
 
@@ -7510,9 +7523,20 @@ async function viewOrder(id) {
     </tr>`;
   }).join('') || '<tr><td colspan="6" style="color:#666;text-align:center;padding:12px">Aucun article</td></tr>';
 
+  const linesBody = document.getElementById('mo-lines');
+  linesBody.closest('.table-wrap').classList.toggle('readonly-lines', !canEditLines);
+  if (!canEditLines && lines.length) {
+    const headers = linesBody.closest('table').querySelectorAll('th');
+    for (const cell of linesBody.querySelectorAll('td')) cell.dataset.caption = headers[cell.cellIndex].textContent;
+  }
   document.getElementById('mo-lines-edit-bar').style.display = (canEditLines && lines.length) ? 'block' : 'none';
   document.getElementById('mo-lines-edit-hint').textContent = '';
-  recomputeOrderTotal();
+  if (canEditLines) recomputeOrderTotal();
+  else {
+    const total = lines.reduce((sum,l) => sum + Number(l.quantity)*Number(l.unit_price), 0);
+    document.getElementById('mo-total').textContent = (currentLang === 'en' ? 'Total excl. VAT ' : 'Total HT ') + total.toFixed(2) + ' €';
+  }
+  document.getElementById('mo-add-note-wrap').style.display = readOnly ? 'none' : 'flex';
 
   const notesWrap = document.getElementById('mo-notes-wrap');
   if (o.notes) {
@@ -7621,13 +7645,14 @@ async function loadOrderTimeline(orderId) {
   if (!container) return;
   container.innerHTML = '<span style="color:#555;font-size:12px">Chargement…</span>';
   const events = await fetch(`/api/orders/${orderId}/events`).then(r => r.json()).catch(() => []);
-  const icons = { created:'📋', confirmed:'✅', validated:'🟢', in_production:'⚙️', shipped:'📦', cancelled:'❌', archived:'📦', note:'💬', paid:'💳', lines_edited:'🔢' };
+  if (orderId !== _currentOrderId) return;
+  const icons = { brand_confirmed:'✓', created:'📋', confirmed:'✅', validated:'🟢', in_production:'⚙️', shipped:'📦', cancelled:'❌', archived:'📦', note:'💬', paid:'💳', lines_edited:'🔢' };
   container.innerHTML = events.length
     ? events.map(e => `
       <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #1a1a1a">
         <span style="font-size:15px;flex-shrink:0">${icons[e.event_type] || '•'}</span>
         <div>
-          <div style="font-size:12px;color:#ccc">${esc(e.note || e.event_type)}</div>
+          <div style="font-size:12px;color:var(--white)">${esc(e.note || e.event_type)}</div>
           ${renderOrderEventDetail(e)}
           <div style="font-size:10px;color:#555;margin-top:2px">${new Date(e.created_at).toLocaleString('fr-FR')}${e.created_by ? ' · ' + esc(e.created_by) : ''}</div>
         </div>
@@ -9084,6 +9109,7 @@ document.addEventListener('click',async event=>{
 <script src="/buyer-engagement-outbox.js?v=20261104-provider"></script>
 <script src="/buyer-engagement-provider.js?v=20261104-1"></script>
 <script src="/buyer-engagement-workspace.js?v=20261104-4"></script>
+<script src="/brand-confirmation.js?v=1"></script>
 <script src="/brand-v45.js?v=20261217-1"></script>
 </body>
 </html>

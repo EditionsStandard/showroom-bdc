@@ -738,6 +738,7 @@ async function init() {
     }
   }
 
+  await require('./lib/brand-confirmation').migrate(pool);
   await require('./lib/admin-commercial-migration').migrateAdminCommercial(pool);
 
   // Nettoyage des tokens expirés

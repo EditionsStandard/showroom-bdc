@@ -859,6 +859,7 @@ function requireRole(...allowed) {
 }
 
 require('./lib/agent-api').registerAgentApi({app,pool,auth:requireRole,getRole});
+require('./lib/brand-confirmation').register({app,pool,requireRole,logAudit});
 require('./lib/agent-scopes').registerAgentScopes({app,pool,auth:requireRole,audit:logAudit});
 require('./lib/wholesale-commissions').registerWholesaleCommissions({app,pool,auth:requireRole,audit:logAudit});
 
@@ -1421,7 +1422,7 @@ app.post('/api/staff/mfa/disable', requireAdmin, passwordLimiter, async (req, re
     if (req.session.staffUser) {
       const r = await pool.query('SELECT password_hash FROM admin_users WHERE id=$1', [req.session.staffUser.id]);
       if (!r.rows[0] || !await bcrypt.compare(password || '', r.rows[0].password_hash)) return res.status(403).json({ error: 'Mot de passe incorrect' });
-      await pool.query('UPDATE admin_users SET mfa_secret=NULL, mfa_pending_secret=NULL, mfa_enabled=false, mfa_backup_codes=NULL WHERE id=$1', [req.session.staffUser.id]);
+      await pool.query('UPDATE admin_users SET can_confirm_brand=false, mfa_secret=NULL, mfa_pending_secret=NULL, mfa_enabled=false, mfa_backup_codes=NULL WHERE id=$1', [req.session.staffUser.id]);
       // MFA obligatoire : désactiver reverrouille immédiatement le compte
       // derrière le flux d'enrôlement (cohérent avec le middleware requireMfaEnrolled).
       req.session.staffUser.mfaEnrolled = false;
@@ -1442,7 +1443,7 @@ app.post('/api/staff/mfa/disable', requireAdmin, passwordLimiter, async (req, re
 // (compte perdu, téléphone changé sans les codes de secours...).
 app.post('/api/staff/:id/mfa/reset', requireRole('owner'), async (req, res) => {
   try {
-    await pool.query('UPDATE admin_users SET mfa_secret=NULL, mfa_pending_secret=NULL, mfa_enabled=false, mfa_backup_codes=NULL WHERE id=$1', [req.params.id]);
+    await pool.query('UPDATE admin_users SET can_confirm_brand=false, mfa_secret=NULL, mfa_pending_secret=NULL, mfa_enabled=false, mfa_backup_codes=NULL WHERE id=$1', [req.params.id]);
     logAudit(req, 'mfa_reset', 'staff', req.params.id, '');
     res.json({ ok: true });
   } catch(e) { console.error(e); res.status(500).json({ error: 'Erreur serveur' }); }
@@ -1458,7 +1459,7 @@ app.get('/api/me', requireAdmin, (req, res) => {
 // ==================== STAFF ACCOUNTS (owner only) ====================
 
 app.get('/api/staff', requireRole('owner'), async (req, res) => {
-  const r = await pool.query('SELECT a.id, a.email, a.role, a.brand_id, a.name, a.avatar_url, a.created_at, a.last_seen_at, a.parent_agent_id, b.name as brand_name FROM admin_users a LEFT JOIN brands b ON a.brand_id=b.id ORDER BY a.created_at DESC');
+  const r = await pool.query('SELECT a.id, a.email, a.role, a.brand_id, a.can_confirm_brand, a.mfa_enabled, a.name, a.avatar_url, a.created_at, a.last_seen_at, a.parent_agent_id, b.name as brand_name FROM admin_users a LEFT JOIN brands b ON a.brand_id=b.id ORDER BY a.created_at DESC');
   res.json(r.rows);
 });
 
@@ -1559,9 +1560,9 @@ app.put('/api/staff/:id', requireRole('owner'), async (req, res) => {
     const cleanAvatarUrl = sanitizeAvatarUrl(avatar_url);
     if (password) {
       const hash = await bcrypt.hash(password, 10);
-      await staffEditDb.query('UPDATE admin_users SET name=$1,email=$2,role=$3,brand_id=$4,password_hash=$5,avatar_url=$6 WHERE id=$7', [name, normalizedEmail, role, staffBrandIdFor(role, brand_id), hash, cleanAvatarUrl, req.params.id]);
+      await staffEditDb.query('UPDATE admin_users SET can_confirm_brand=(can_confirm_brand AND email=$2 AND role=$3 AND brand_id IS NOT DISTINCT FROM $4),name=$1,email=$2,role=$3,brand_id=$4,password_hash=$5,avatar_url=$6 WHERE id=$7', [name, normalizedEmail, role, staffBrandIdFor(role, brand_id), hash, cleanAvatarUrl, req.params.id]);
     } else {
-      await staffEditDb.query('UPDATE admin_users SET name=$1,email=$2,role=$3,brand_id=$4,avatar_url=$5 WHERE id=$6', [name, normalizedEmail, role, staffBrandIdFor(role, brand_id), cleanAvatarUrl, req.params.id]);
+      await staffEditDb.query('UPDATE admin_users SET can_confirm_brand=(can_confirm_brand AND email=$2 AND role=$3 AND brand_id IS NOT DISTINCT FROM $4),name=$1,email=$2,role=$3,brand_id=$4,avatar_url=$5 WHERE id=$6', [name, normalizedEmail, role, staffBrandIdFor(role, brand_id), cleanAvatarUrl, req.params.id]);
     }
     await staffEditDb.query('COMMIT');
     staffEditCommitted=true;
@@ -3552,7 +3553,7 @@ app.put('/api/orders/:id/status', requireRole('owner','agent'), async (req, res)
         const stockResult = await decrementOrderStockOnActivation(orderId);
         if (stockResult.error) { await dbClient.query('ROLLBACK'); return res.status(409).json({ error: stockResult.error }); }
       }
-      await dbClient.query('UPDATE orders SET status=$1 WHERE id=$2', [status, orderId]);
+      await dbClient.query("UPDATE orders SET status=$1,brand_review_cycle=brand_review_cycle+CASE WHEN $1 IN ('cancelled','confirmed') AND status<>$1 THEN 1 ELSE 0 END WHERE id=$2", [status, orderId]);
       await dbClient.query('COMMIT');
     } catch(e) {
       await dbClient.query('ROLLBACK');
@@ -3645,6 +3646,17 @@ app.get('/api/orders/:id/history', requireRole('owner','agent','designer'), asyn
 app.get('/api/orders/:id/events', requireRole('owner','agent','designer'), async (req, res) => {
   try {
     if (!await checkOrderBrandScope(req, res)) return;
+    if (req.userRole === 'designer') {
+      // Only show recorded approvals and system events. Free-form notes stay internal.
+      const events = await pool.query(`
+        SELECT event_type, created_at, '' AS created_by, '' AS note
+        FROM order_events WHERE order_id=$1 AND event_type IN
+        ('created','confirmed','validated','in_production','shipped','cancelled','archived','lines_edited')
+        UNION ALL
+        SELECT 'brand_confirmed', confirmed_at, staff_name, 'Accord de la marque · ' || left(revision,12)
+        FROM brand_confirmations WHERE order_id=$1 ORDER BY created_at`, [req.params.id]);
+      return res.json(events.rows);
+    }
     const r = await pool.query('SELECT * FROM order_events WHERE order_id=$1 ORDER BY created_at ASC', [req.params.id]);
     res.json(r.rows);
   } catch(e) { console.error(e); res.status(500).json({ error: 'Erreur serveur' }); }
@@ -3654,6 +3666,7 @@ app.post('/api/orders/:id/events', requireRole('owner','agent'), async (req, res
   try {
     if (!await checkOrderBrandScope(req, res)) return;
     const { note, event_type } = req.body;
+    if(event_type === 'brand_confirmed')return res.sendStatus(400);
     await addOrderEvent(req.params.id, event_type || 'note', note, req.session.staffUser?.name || req.session.admin && 'admin' || 'admin');
     res.json({ ok: true });
   } catch(e) { console.error(e); res.status(500).json({ error: 'Erreur serveur' }); }
@@ -3961,7 +3974,7 @@ app.patch('/api/orders/bulk-status', requireRole('owner','agent'), async (req, r
           const stockResult = await decrementOrderStockOnActivation(orderId);
           if (stockResult.error) { await dbClient.query('ROLLBACK'); continue; } // stock insuffisant : ignorée, pas les autres
         }
-        await dbClient.query('UPDATE orders SET status=$1 WHERE id=$2', [status, orderId]);
+        await dbClient.query("UPDATE orders SET status=$1,brand_review_cycle=brand_review_cycle+CASE WHEN $1 IN ('cancelled','confirmed') AND status<>$1 THEN 1 ELSE 0 END WHERE id=$2", [status, orderId]);
         await dbClient.query('COMMIT');
       } catch(e) {
         await dbClient.query('ROLLBACK');
@@ -4025,8 +4038,9 @@ app.get('/api/orders/:id', requireRole('owner','agent','designer'), async (req, 
   `, [req.params.id]);
   const order = oRes.rows[0];
   // Internal agency notes must not be sent to a brand account, even if hidden in the UI.
-  if(req.userRole==='designer')delete order.admin_notes;
-  res.json({ order, lines: lRes.rows });
+  if(req.userRole==='designer'){ delete order.admin_notes; delete order.internal_notes; }
+  const brandApproval=await require('./lib/brand-confirmation').info(pool,req,order,lRes.rows);
+  res.json({ order, lines: lRes.rows, brandApproval });
 });
 
 // ── Agenda global ────────────────────────────────────────────────────
