@@ -21,8 +21,16 @@ test('FR and EN privacy notices use the same 30-day access request retention per
 test('legal notices include the host company phone and current dates', () => {
   const html = read('mentions-legales.html');
   assert.match(html, /\+1 415 707 7675/);
-  assert.match(html, /21 novembre 2026/);
-  assert.match(html, /November 21, 2026/);
+  const fr = html.split('<!-- ============ EN ============ -->')[0];
+  const en = html.split('<!-- ============ EN ============ -->')[1];
+  for (const language of [fr, en]) {
+    assert.match(language, /Editions Standard Ltd/);
+    assert.match(language, /60 rue François-Ier/);
+    assert.match(language, /href="tel:\+33780955235"/);
+    assert.match(language, /\+33 7 80 95 52 35/);
+  }
+  assert.match(html, /19 décembre 2026/);
+  assert.match(html, /December 19, 2026/);
 });
 
 test('access form separates acknowledgement from optional marketing agreement', () => {
@@ -46,5 +54,6 @@ test('terms of use do not assert unverified immutable archiving of signed PDFs',
   const html = read('cgu.html');
   assert.doesNotMatch(html, /associée de façon indissociable au document PDF/);
   assert.doesNotMatch(html, /inseparably linked to the PDF/);
-  assert.match(html, /21 novembre 2026/);
+  assert.match(html, /19 décembre 2026/);
+  assert.match(html, /December 19, 2026/);
 });
